@@ -8,46 +8,11 @@ import {
   ArrowUpRight,
   Search,
   X,
-  Coffee,
-  CarFront,
-  Keyboard,
-  Globe2,
-  HeartPulse,
-  Activity,
-  QrCode,
-  Plane,
-  Route,
-  FileText,
-  TrendingUp,
-  Moon,
-  IdCard,
-  Utensils,
-  TrainFront,
+  Compass,
   Sparkles,
-  Layers,
+  LineChart,
 } from "lucide-react"
 import { PROJECT_CATEGORIES, type Project, type ProjectCategory } from "@/data/projects"
-
-const projectIcons: Record<string, React.ComponentType<{ className?: string }>> = {
-  "Sushiro HK Live": Utensils,
-  "ShadeWalk HK": Route,
-  "HK.ETA": TrainFront,
-  ParkingHK: CarFront,
-  "HK A&E Waiting Time": HeartPulse,
-  "NightLoop HK": Moon,
-  ResidencyTrack: Globe2,
-  ThermaPace: Activity,
-  "PDF Studio": FileText,
-  "Pour-Over Companion": Coffee,
-  PortfolioLab: TrendingUp,
-  "Interactive CV": IdCard,
-  "SkyScout Flight Deals": Plane,
-  "Strava Offline": Activity,
-  TypeLab: Keyboard,
-  QRtist: QrCode,
-  "Karate Club Network Analysis": Globe2,
-  "PokéStats": Activity,
-}
 
 const categoryShortLabels: Record<ProjectCategory, string> = {
   "Hong Kong Civic Tech & Open Data": "HK Civic Tech",
@@ -56,39 +21,49 @@ const categoryShortLabels: Record<ProjectCategory, string> = {
   "Data Analytics, Predictive Analytics & ML Models": "Data Archive",
 }
 
-function handleSpotlightMove(e: React.MouseEvent<HTMLElement>) {
-  const rect = e.currentTarget.getBoundingClientRect()
-  e.currentTarget.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`)
-  e.currentTarget.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`)
+const categoryAccentDot: Record<ProjectCategory, string> = {
+  "Hong Kong Civic Tech & Open Data": "bg-emerald-400",
+  "Web Applications & Tools": "bg-sky-400",
+  "AI & Machine Learning": "bg-violet-400",
+  "Data Analytics, Predictive Analytics & ML Models": "bg-amber-400",
 }
 
-function ProjectIcon({ title, size = "sm" }: { title: string; size?: "sm" | "md" }) {
-  const Icon = projectIcons[title] ?? Layers
-  const box = size === "md" ? "size-10 rounded-xl" : "size-8 rounded-lg"
-  const glyph = size === "md" ? "size-4" : "size-4"
-  return (
-    <span
-      className={`grid shrink-0 place-items-center bg-primary/12 text-primary ${box}`}
-      aria-hidden="true"
-    >
-      <Icon className={glyph} />
-    </span>
-  )
-}
+const disciplineCards: {
+  title: string
+  subtitle: string
+  category: ProjectCategory
+  gradient: string
+  icon: React.ComponentType<{ className?: string }>
+}[] = [
+  {
+    title: "Hong Kong Civic Tech",
+    subtitle: "Live transit, hospital queues, shade routing, parking & night running.",
+    category: "Hong Kong Civic Tech & Open Data",
+    gradient: "from-emerald-500/18 via-teal-500/8 to-transparent",
+    icon: Compass,
+  },
+  {
+    title: "Local-First Web Apps",
+    subtitle: "Private, offline-capable tools for running, coffee, travel & PDFs.",
+    category: "Web Applications & Tools",
+    gradient: "from-sky-500/18 via-cyan-500/8 to-transparent",
+    icon: Sparkles,
+  },
+  {
+    title: "AI & Data Science",
+    subtitle: "Zero-shot NLP, semantic search, predictive modeling & quant analytics.",
+    category: "AI & Machine Learning",
+    gradient: "from-amber-500/18 via-orange-500/8 to-transparent",
+    icon: LineChart,
+  },
+]
 
 export function Projects({ projects }: { projects: Project[] }) {
   const [searchQuery, setSearchQuery] = useState("")
   const [activeCategory, setActiveCategory] = useState<ProjectCategory | "ALL">("ALL")
   const [activeTech, setActiveTech] = useState<string | null>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
-
-  const featuredProjects = useMemo(
-    () => projects.filter((p) => p.featured).sort((a, b) => a.sortOrder - b.sortOrder),
-    [projects],
-  )
-
-  const anchorFeatured = featuredProjects.slice(0, 2)
-  const secondaryFeatured = featuredProjects.slice(2)
+  const catalogRef = useRef<HTMLDivElement>(null)
 
   const popularTech = ["TypeScript", "React", "PWA", "Python", "Streamlit", "Next.js"]
 
@@ -139,185 +114,79 @@ export function Projects({ projects }: { projects: Project[] }) {
     setActiveTech(null)
   }
 
+  const jumpToCategory = (category: ProjectCategory) => {
+    setActiveCategory(category)
+    setActiveTech(null)
+    catalogRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
+
   const activeTabId =
     activeCategory === "ALL"
       ? "catalog-tab-all"
       : `catalog-tab-${PROJECT_CATEGORIES.indexOf(activeCategory)}`
 
   return (
-    <section id="projects" className="px-4 py-14 md:py-20">
-      <div className="container mx-auto max-w-6xl space-y-16">
-        {/* Featured Bento Grid */}
-        <div className="space-y-6">
+    <section id="projects" className="px-4 py-12 md:py-16">
+      <div className="container mx-auto max-w-6xl space-y-14">
+        {/* Curated Discipline Triptych */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {disciplineCards.map((card) => {
+            const Icon = card.icon
+            const isSelected = activeCategory === card.category
+            return (
+              <button
+                key={card.title}
+                type="button"
+                onClick={() => jumpToCategory(card.category)}
+                className={`group relative overflow-hidden rounded-2xl border p-6 text-left transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  isSelected
+                    ? "border-primary/50 bg-card"
+                    : "border-border bg-card hover:border-foreground/20"
+                }`}
+              >
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${card.gradient} opacity-80 transition-opacity group-hover:opacity-100`}
+                />
+                <div className="relative flex flex-col justify-between gap-6 h-full">
+                  <div className="flex items-center justify-between">
+                    <span className="grid size-10 place-items-center rounded-xl bg-background/70 text-foreground border border-border/70">
+                      <Icon className="size-4.5" aria-hidden="true" />
+                    </span>
+                    <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                      {categoryCounts[card.category]} apps
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    <h2 className="text-lg font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors">
+                      {card.title}
+                    </h2>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {card.subtitle}
+                    </p>
+                  </div>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Complete Project Archive */}
+        <div ref={catalogRef} className="space-y-6 scroll-mt-24">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              Selected builds
+            <h2 className="text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
+              Everything I&apos;ve{" "}
+              <span className="font-serif italic font-normal text-primary tracking-normal">
+                shipped.
+              </span>
             </h2>
-            <p className="max-w-md text-sm text-muted-foreground">
-              Flagship decision tools and local-first utilities built around real-time feeds and everyday friction.
+            <p className="text-sm text-muted-foreground tabular-nums">
+              Showing {filteredProjects.length} of {projects.length} projects
             </p>
           </div>
 
-          {/* Anchor Bento Row (2 wide cards) */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {anchorFeatured.map((project) => (
-              <article
-                key={project.title}
-                onMouseMove={handleSpotlightMove}
-                className="spotlight-card group flex flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/45"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <ProjectIcon title={project.title} size="md" />
-                      <div>
-                        <h3 className="font-display text-xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
-                          {project.title}
-                        </h3>
-                        <p className="text-xs text-muted-foreground">
-                          {categoryShortLabels[project.category]}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2.5 py-1 text-[11px] font-medium text-primary">
-                      <Sparkles className="size-3" aria-hidden="true" />
-                      Flagship
-                    </span>
-                  </div>
-
-                  <p className="text-sm leading-relaxed text-muted-foreground text-pretty">
-                    {project.description}
-                  </p>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.technologies.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-md bg-secondary/80 px-2 py-0.5 text-xs text-secondary-foreground"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-6 flex items-center gap-2 border-t border-border pt-4">
-                  {project.live && (
-                    <Button
-                      size="sm"
-                      asChild
-                      className="rounded-lg h-9 px-3.5 text-xs font-medium active:scale-[0.98]"
-                    >
-                      <a
-                        href={project.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1.5"
-                      >
-                        Live Demo
-                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                      </a>
-                    </Button>
-                  )}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    asChild
-                    className="rounded-lg h-9 px-3.5 text-xs bg-transparent active:scale-[0.98]"
-                  >
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5"
-                    >
-                      <Github className="size-3.5" aria-hidden="true" />
-                      Source
-                    </a>
-                  </Button>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          {/* Secondary Featured Grid (6 compact bento cards) */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {secondaryFeatured.map((project) => (
-              <article
-                key={project.title}
-                onMouseMove={handleSpotlightMove}
-                className="spotlight-card group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/45"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2.5">
-                    <ProjectIcon title={project.title} size="sm" />
-                    <div className="min-w-0">
-                      <h3 className="font-display text-base font-semibold tracking-tight text-foreground truncate group-hover:text-primary transition-colors">
-                        {project.title}
-                      </h3>
-                      <p className="text-xs text-muted-foreground">
-                        {categoryShortLabels[project.category]}
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="text-sm leading-relaxed text-muted-foreground line-clamp-3">
-                    {project.description}
-                  </p>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.technologies.slice(0, 3).map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-md bg-secondary/75 px-2 py-0.5 text-[11px] text-muted-foreground"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-5 flex items-center justify-between border-t border-border pt-3">
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-8 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-1"
-                  >
-                    <Github className="size-3.5" aria-hidden="true" />
-                    Source
-                  </a>
-                  {project.live && (
-                    <a
-                      href={project.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-8 items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-1"
-                    >
-                      Live App
-                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        {/* Complete Catalog Index */}
-        <div className="space-y-5 pt-4">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              All projects
-            </h2>
-            <span className="font-mono text-xs text-muted-foreground tabular-nums">
-              {filteredProjects.length} / {projects.length}
-            </span>
-          </div>
-
           {/* Filter & Search Bar */}
-          <div className="rounded-2xl border border-border bg-card/75 p-4 space-y-3.5">
-            {/* Category tabs */}
+          <div className="rounded-2xl border border-border bg-card/80 p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects by category">
               <button
                 id="catalog-tab-all"
@@ -326,10 +195,10 @@ export function Projects({ projects }: { projects: Project[] }) {
                 aria-selected={activeCategory === "ALL"}
                 aria-controls="catalog-tabpanel"
                 onClick={() => setActiveCategory("ALL")}
-                className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`inline-flex min-h-9 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   activeCategory === "ALL"
                     ? "bg-primary text-primary-foreground"
-                    : "bg-secondary/75 text-muted-foreground hover:text-foreground hover:bg-secondary"
+                    : "bg-secondary text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <span>All</span>
@@ -344,10 +213,10 @@ export function Projects({ projects }: { projects: Project[] }) {
                   aria-selected={activeCategory === category}
                   aria-controls="catalog-tabpanel"
                   onClick={() => setActiveCategory(category)}
-                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`inline-flex min-h-9 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     activeCategory === category
                       ? "bg-primary text-primary-foreground"
-                      : "bg-secondary/75 text-muted-foreground hover:text-foreground hover:bg-secondary"
+                      : "bg-secondary text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   <span>{categoryShortLabels[category]}</span>
@@ -358,15 +227,14 @@ export function Projects({ projects }: { projects: Project[] }) {
               ))}
             </div>
 
-            {/* Search + Tech filter row */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <InputGroup className="rounded-xl sm:max-w-xs bg-background/80">
+              <InputGroup className="rounded-full sm:max-w-xs bg-background/80">
                 <InputGroupAddon>
                   <Search className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 </InputGroupAddon>
                 <InputGroupInput
                   ref={searchInputRef}
-                  placeholder="Search projects or tech... (/)"
+                  placeholder="Search projects or stack..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={(e) => {
@@ -381,7 +249,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                       type="button"
                       onClick={() => setSearchQuery("")}
                       aria-label="Clear search"
-                      className="inline-flex size-7 items-center justify-center rounded-md hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex size-7 items-center justify-center rounded-full hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <X className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                     </button>
@@ -409,7 +277,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="min-h-8 px-2.5 py-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+                    className="min-h-8 px-2.5 py-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
                   >
                     Reset
                   </button>
@@ -427,30 +295,33 @@ export function Projects({ projects }: { projects: Project[] }) {
                   variant="outline"
                   size="sm"
                   onClick={clearFilters}
-                  className="mt-4 rounded-lg bg-transparent"
+                  className="mt-4 rounded-full bg-transparent"
                 >
                   Reset filters
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
                 {filteredProjects.map((project) => (
                   <article
                     key={project.title}
-                    className="group flex flex-col justify-between gap-3 rounded-xl border border-border bg-card/70 p-4 transition-colors hover:border-primary/40 hover:bg-card"
+                    className="group flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card/75 p-5 transition-colors hover:border-primary/40 hover:bg-card"
                   >
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <ProjectIcon title={project.title} size="sm" />
-                          <div className="min-w-0">
-                            <h3 className="font-display text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
-                              {project.title}
-                            </h3>
-                            <p className="text-xs text-muted-foreground">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`size-2 shrink-0 rounded-full ${categoryAccentDot[project.category]}`}
+                              aria-hidden="true"
+                            />
+                            <span className="text-xs text-muted-foreground">
                               {categoryShortLabels[project.category]}
-                            </p>
+                            </span>
                           </div>
+                          <h3 className="text-base font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors">
+                            {project.title}
+                          </h3>
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -460,7 +331,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                             rel="noopener noreferrer"
                             aria-label={`View ${project.title} source on GitHub`}
                             title="Source code"
-                            className="inline-flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-colors active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="inline-flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-colors active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <Github className="size-4" aria-hidden="true" />
                           </a>
@@ -470,31 +341,31 @@ export function Projects({ projects }: { projects: Project[] }) {
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label={`Open ${project.title} live demo`}
-                              className="inline-flex h-9 items-center gap-1 rounded-lg bg-primary/14 px-3 text-xs font-medium text-primary hover:bg-primary hover:text-primary-foreground transition-colors active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              className="inline-flex h-9 items-center gap-1 rounded-full bg-primary/14 px-3.5 text-xs font-medium text-primary hover:bg-primary hover:text-primary-foreground transition-colors active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
-                              Live
+                              Open
                               <ArrowUpRight className="size-3.5" aria-hidden="true" />
                             </a>
                           )}
                         </div>
                       </div>
 
-                      <p className="text-xs leading-relaxed text-muted-foreground line-clamp-2">
+                      <p className="text-sm leading-relaxed text-muted-foreground line-clamp-2">
                         {project.description}
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    <div className="flex flex-wrap gap-1.5">
                       {project.technologies.slice(0, 4).map((tech) => (
                         <span
                           key={tech}
-                          className="rounded bg-secondary/75 px-2 py-0.5 text-[11px] text-muted-foreground"
+                          className="rounded-full bg-secondary/80 px-2.5 py-0.5 text-[11px] text-muted-foreground"
                         >
                           {tech}
                         </span>
                       ))}
                       {project.technologies.length > 4 && (
-                        <span className="rounded bg-secondary/75 px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+                        <span className="rounded-full bg-secondary/80 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
                           +{project.technologies.length - 4}
                         </span>
                       )}

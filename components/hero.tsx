@@ -1,238 +1,308 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { ProjectArtwork } from "@/components/project-visuals"
+import type { Project } from "@/data/projects"
 import {
   Github,
   ArrowRight,
   ArrowUpRight,
-  Utensils,
-  Route,
-  TrainFront,
-  Activity,
-  MapPin,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
 } from "lucide-react"
 
-const flagshipTools = [
-  {
-    id: "sushiro",
-    name: "Sushiro HK Live",
-    tag: "Live Queue",
-    signal: "Branch ticket feeds",
-    logic: "Wait-time estimation",
-    decision: "Pick the fastest seating branch",
-    url: "https://sushiro-hk-live.vercel.app",
-    icon: Utensils,
-  },
-  {
-    id: "shadewalk",
-    name: "ShadeWalk HK",
-    tag: "3D Routing",
-    signal: "100% HK street & building tiles",
-    logic: "Solar shadow & AC A* routing",
-    decision: "Walk the coolest shaded path",
-    url: "https://shadewalk-hk.vercel.app",
-    icon: Route,
-  },
-  {
-    id: "hketa",
-    name: "HK.ETA",
-    tag: "Gov Open Data",
-    signal: "MTR, Light Rail & Bus APIs",
-    logic: "Nearby station ranking",
-    decision: "Catch the next train in one glance",
-    url: "https://scmlewis.github.io/hk.eta/",
-    icon: TrainFront,
-  },
-  {
-    id: "thermapace",
-    name: "ThermaPace",
-    tag: "Weather Model",
-    signal: "Live heat & humidity telemetry",
-    logic: "VDOT pace degradation curve",
-    decision: "Dial today's exact training pace",
-    url: "https://scmlewis.github.io/thermapace/",
-    icon: Activity,
-  },
-] as const
+const AUTO_ADVANCE_MS = 6000
 
-export function Hero() {
-  const [activeId, setActiveId] = useState<string>(flagshipTools[0].id)
-  const activeTool = flagshipTools.find((t) => t.id === activeId) ?? flagshipTools[0]
-  const ActiveIcon = activeTool.icon
+const shortCategory: Record<Project["category"], string> = {
+  "Hong Kong Civic Tech & Open Data": "Hong Kong Civic Tech",
+  "Web Applications & Tools": "Web App & Utility",
+  "AI & Machine Learning": "AI & Data App",
+  "Data Analytics, Predictive Analytics & ML Models": "Data & Analytics",
+}
+
+export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [isPaused, setIsPaused] = useState(false)
+  const [isHovering, setIsHovering] = useState(false)
+  const dragStartX = useRef<number | null>(null)
+  const total = featuredProjects.length
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    if (mq.matches) setIsPaused(true)
+  }, [])
+
+  const goNext = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % total)
+  }, [total])
+
+  const goPrev = useCallback(() => {
+    setActiveIndex((prev) => (prev - 1 + total) % total)
+  }, [total])
+
+  const isRunning = !isPaused && !isHovering && total > 1
+
+  useEffect(() => {
+    if (!isRunning) return
+    const timer = window.setInterval(goNext, AUTO_ADVANCE_MS)
+    return () => window.clearInterval(timer)
+  }, [isRunning, goNext, activeIndex])
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    dragStartX.current = e.clientX
+  }
+
+  const onPointerUp = (e: React.PointerEvent) => {
+    if (dragStartX.current === null) return
+    const delta = e.clientX - dragStartX.current
+    dragStartX.current = null
+    if (delta < -48) goNext()
+    else if (delta > 48) goPrev()
+  }
+
+  const onPointerCancel = () => {
+    dragStartX.current = null
+  }
+
+  const activeProject = featuredProjects[activeIndex] ?? featuredProjects[0]
 
   return (
     <section
-      className="relative px-4 pt-28 pb-16 md:pt-36 md:pb-24"
+      className="relative px-4 pt-28 pb-14 md:pt-36 md:pb-20"
       style={{
         backgroundImage:
-          "radial-gradient(ellipse 70% 45% at 50% 0%, color-mix(in oklch, var(--primary) 9%, transparent), transparent 75%)",
+          "radial-gradient(ellipse 80% 45% at 50% 0%, color-mix(in oklch, var(--primary) 10%, transparent), transparent 72%)",
       }}
     >
-      <div className="container mx-auto max-w-6xl">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-          {/* Left column: Editorial statement */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
-            <div className="space-y-4">
-              <h1 className="font-display text-4xl font-bold tracking-[-0.03em] leading-[1.03] text-balance sm:text-5xl md:text-6xl">
-                AI-assisted{" "}
-                <span className="text-primary">product builder.</span>
-              </h1>
-              <p className="max-w-xl text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
-                I turn messy real-world data — live transit feeds, hospital queues, weather models, and market
-                signals — into fast, mobile-first decision tools.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-2 text-foreground/90">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping motion-reduce:animate-none rounded-full bg-primary opacity-75" />
-                  <span className="relative inline-flex size-2 rounded-full bg-primary" />
-                </span>
-                Available for opportunities
-              </span>
-              <span className="text-border" aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-3.5 text-primary" aria-hidden="true" />
-                Hong Kong
-                <span className="font-mono text-xs text-muted-foreground/80">22.3°N 114.2°E</span>
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button
-                asChild
-                size="lg"
-                className="rounded-xl px-6 font-medium transition-transform active:scale-[0.98] group"
-              >
-                <a href="#projects" className="flex items-center gap-2">
-                  Explore Projects
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-                </a>
-              </Button>
-              <Button
-                variant="outline"
-                asChild
-                size="lg"
-                className="rounded-xl px-5 bg-card/60 hover:bg-card transition-transform active:scale-[0.98]"
-              >
-                <a
-                  href="https://github.com/scmlewis"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2"
-                >
-                  <Github className="h-4 w-4" aria-hidden="true" />
-                  @scmlewis
-                </a>
-              </Button>
-            </div>
+      <div className="container mx-auto max-w-6xl space-y-12 md:space-y-14">
+        {/* Editorial Hero Header */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8 space-y-5">
+            <h1 className="text-4xl font-semibold tracking-[-0.03em] leading-[1.06] text-balance sm:text-5xl md:text-6xl">
+              Turning everyday data into{" "}
+              <span className="font-serif italic font-normal text-primary tracking-normal">
+                effortless
+              </span>{" "}
+              decisions.
+            </h1>
+            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
+              AI-assisted product builder in Hong Kong — designing fast, calm, mobile-first web apps and local-first
+              tools for real-world moments.
+            </p>
           </div>
 
-          {/* Right column: Interactive Data → Decision preview deck (single flat surface, no nested cards) */}
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-              <div className="flex items-center justify-between border-b border-border pb-3.5 mb-4">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Data → Decision
-                </span>
-                <span className="text-xs font-medium text-primary">
-                  {activeTool.tag}
-                </span>
+          <div className="lg:col-span-4 flex flex-wrap items-center gap-3 lg:justify-end">
+            <Button
+              asChild
+              size="lg"
+              className="rounded-full px-6 font-medium transition-transform active:scale-[0.98] group"
+            >
+              <a href="#projects" className="flex items-center gap-2">
+                Browse Catalog
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </a>
+            </Button>
+            <Button
+              variant="outline"
+              asChild
+              size="lg"
+              className="rounded-full px-5 bg-card/60 hover:bg-card transition-transform active:scale-[0.98]"
+            >
+              <a
+                href="https://github.com/scmlewis"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2"
+              >
+                <Github className="size-4" aria-hidden="true" />
+                GitHub
+              </a>
+            </Button>
+          </div>
+        </div>
+
+        {/* Auto-Advancing Editorial Showcase Carousel */}
+        {activeProject && (
+          <div
+            className="rounded-[1.75rem] border border-border bg-card overflow-hidden"
+            onMouseEnter={() => setIsHovering(true)}
+            onMouseLeave={() => setIsHovering(false)}
+            onFocusCapture={() => setIsHovering(true)}
+            onBlurCapture={() => setIsHovering(false)}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Featured products showcase"
+          >
+            {/* Main slide stage */}
+            <div
+              className="grid grid-cols-1 lg:grid-cols-12 touch-pan-y select-none"
+              onPointerDown={onPointerDown}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerCancel}
+            >
+              {/* Visual Artwork Canvas */}
+              <div className="lg:col-span-7 p-4 sm:p-6 lg:p-7 bg-secondary/35 flex items-center justify-center">
+                <div className="relative w-full aspect-[3/2] overflow-hidden rounded-2xl">
+                  <ProjectArtwork title={activeProject.title} />
+                </div>
               </div>
 
-              {/* Tool switcher tabs */}
-              <div
-                className="grid grid-cols-2 gap-2 mb-5"
-                role="tablist"
-                aria-label="Flagship products preview"
-              >
-                {flagshipTools.map((tool) => {
-                  const Icon = tool.icon
-                  const isActive = tool.id === activeTool.id
+              {/* Editorial Story Panel */}
+              <div className="lg:col-span-5 p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-8">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center rounded-full bg-primary/12 px-3 py-1 text-xs font-medium text-primary">
+                      {shortCategory[activeProject.category]}
+                    </span>
+                    <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                      {String(activeIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+                    </span>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h2 className="text-3xl font-semibold tracking-[-0.025em] text-foreground sm:text-4xl">
+                      {activeProject.title}
+                    </h2>
+                    <p className="text-sm leading-relaxed text-muted-foreground sm:text-base text-pretty">
+                      {activeProject.description}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {activeProject.technologies.map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-full bg-secondary px-2.5 py-1 text-xs text-secondary-foreground"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Slide CTA + Controls */}
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {activeProject.live && (
+                      <Button
+                        asChild
+                        size="default"
+                        className="rounded-full px-5 font-medium active:scale-[0.98]"
+                      >
+                        <a
+                          href={activeProject.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1.5"
+                        >
+                          Open Live App
+                          <ArrowUpRight className="size-4" aria-hidden="true" />
+                        </a>
+                      </Button>
+                    )}
+                    <Button
+                      variant="outline"
+                      asChild
+                      size="default"
+                      className="rounded-full px-4 bg-transparent active:scale-[0.98]"
+                    >
+                      <a
+                        href={activeProject.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5"
+                      >
+                        <Github className="size-4" aria-hidden="true" />
+                        Source
+                      </a>
+                    </Button>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-border pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setIsPaused((p) => !p)}
+                      aria-label={isPaused ? "Resume auto-advance" : "Pause auto-advance"}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {isPaused ? (
+                        <>
+                          <Play className="size-3.5" aria-hidden="true" />
+                          Play
+                        </>
+                      ) : (
+                        <>
+                          <Pause className="size-3.5" aria-hidden="true" />
+                          Auto-playing
+                        </>
+                      )}
+                    </button>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={goPrev}
+                        aria-label="Previous featured project"
+                        className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background/60 text-foreground hover:bg-secondary active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <ChevronLeft className="size-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={goNext}
+                        aria-label="Next featured project"
+                        className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background/60 text-foreground hover:bg-secondary active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <ChevronRight className="size-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Filmstrip Selector with Auto-Progress Indicator */}
+            <div className="border-t border-border bg-background/40 px-4 py-3 sm:px-6">
+              <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {featuredProjects.map((project, idx) => {
+                  const isActive = idx === activeIndex
                   return (
                     <button
-                      key={tool.id}
-                      id={`hero-tab-${tool.id}`}
+                      key={project.title}
                       type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-controls={`hero-panel-${tool.id}`}
-                      onClick={() => setActiveId(tool.id)}
-                      className={`flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      onClick={() => setActiveIndex(idx)}
+                      aria-label={`Show ${project.title}`}
+                      aria-current={isActive ? "true" : undefined}
+                      className={`relative shrink-0 overflow-hidden rounded-full px-3.5 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         isActive
-                          ? "bg-primary/15 text-foreground border border-primary/45"
-                          : "bg-secondary/60 text-muted-foreground border border-transparent hover:bg-secondary hover:text-foreground"
+                          ? "bg-secondary text-foreground"
+                          : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
                       }`}
                     >
-                      <Icon
-                        className={`size-3.5 shrink-0 ${isActive ? "text-primary" : "text-muted-foreground"}`}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{tool.name}</span>
+                      <span className="relative z-10">{project.title}</span>
+                      {isActive && isRunning && (
+                        <span
+                          key={`${activeIndex}-progress`}
+                          aria-hidden="true"
+                          className="animate-carousel-progress absolute inset-x-0 bottom-0 h-[2.5px] bg-primary"
+                        />
+                      )}
+                      {isActive && !isRunning && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 h-[2.5px] bg-primary/60"
+                        />
+                      )}
                     </button>
                   )
                 })}
               </div>
-
-              {/* Active tool panel */}
-              <div
-                id={`hero-panel-${activeTool.id}`}
-                role="tabpanel"
-                aria-labelledby={`hero-tab-${activeTool.id}`}
-                className="space-y-4 pt-1"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/14 text-primary">
-                      <ActiveIcon className="size-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <h2 className="font-display text-base font-semibold text-foreground leading-tight truncate">
-                        {activeTool.name}
-                      </h2>
-                      <p className="text-xs text-muted-foreground">
-                        Local-first web app
-                      </p>
-                    </div>
-                  </div>
-                  <a
-                    href={activeTool.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    Launch
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                  </a>
-                </div>
-
-                {/* 3-stage pipeline */}
-                <ol className="space-y-2.5 border-t border-border pt-4">
-                  <li className="flex items-baseline gap-3 text-sm">
-                    <span className="w-16 shrink-0 text-xs font-medium text-muted-foreground">
-                      Input
-                    </span>
-                    <span className="text-foreground/90">{activeTool.signal}</span>
-                  </li>
-                  <li className="flex items-baseline gap-3 text-sm">
-                    <span className="w-16 shrink-0 text-xs font-medium text-muted-foreground">
-                      Model
-                    </span>
-                    <span className="text-foreground/90">{activeTool.logic}</span>
-                  </li>
-                  <li className="flex items-baseline gap-3 text-sm">
-                    <span className="w-16 shrink-0 text-xs font-medium text-primary">
-                      Action
-                    </span>
-                    <span className="font-medium text-foreground">{activeTool.decision}</span>
-                  </li>
-                </ol>
-              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   )

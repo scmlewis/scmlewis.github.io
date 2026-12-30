@@ -60,8 +60,8 @@ export function Navigation() {
   }, [])
 
   const navLinks = [
-    { href: "#projects", label: "Projects" },
-    { href: "#about", label: "About & Stack" },
+    { href: "#projects", label: "Work" },
+    { href: "#about", label: "About" },
     { href: "#contact", label: "Contact" },
   ]
 
@@ -87,21 +87,21 @@ export function Navigation() {
         <div className="flex items-center justify-between h-16">
           <a
             href="#"
-            className="group inline-flex items-center gap-2 py-2 font-mono text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+            className="inline-flex items-baseline gap-1.5 py-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
             aria-label="Back to top"
           >
-            <span className="size-2 rounded-full bg-primary transition-transform group-hover:scale-125" />
-            <span>@scmlewis</span>
+            <span className="font-serif text-2xl leading-none tracking-tight">Lewis</span>
+            <span className="text-xs text-muted-foreground">/ Hong Kong</span>
           </a>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1 rounded-xl border border-border bg-card/80 p-1">
+          <div className="hidden md:flex items-center gap-1 rounded-full border border-border bg-card/85 p-1">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 aria-current={activeSection === link.href ? "location" : undefined}
-                className={`text-sm font-medium px-3.5 py-2 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`text-sm font-medium px-4 py-1.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   activeSection === link.href
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground hover:bg-secondary/70"
@@ -119,7 +119,7 @@ export function Navigation() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub profile"
-              className="hidden sm:inline-flex size-10 items-center justify-center rounded-lg border border-border bg-card/80 text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="hidden sm:inline-flex size-10 items-center justify-center rounded-full border border-border bg-card/85 text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Github className="size-4" aria-hidden="true" />
             </a>
@@ -127,7 +127,7 @@ export function Navigation() {
               type="button"
               onClick={toggleTheme}
               aria-label={mounted && resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              className="inline-flex size-10 items-center justify-center rounded-lg border border-border bg-card/80 text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card/85 text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {mounted ? (
                 resolvedTheme === "dark" ? (
@@ -143,7 +143,7 @@ export function Navigation() {
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden size-10 rounded-lg"
+              className="md:hidden size-10 rounded-full"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={isMobileMenuOpen}
@@ -161,7 +161,7 @@ export function Navigation() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className={`text-sm font-medium px-3.5 py-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`text-sm font-medium px-4 py-3 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     activeSection === link.href
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary"

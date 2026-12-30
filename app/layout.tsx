@@ -1,16 +1,17 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Space_Grotesk, DM_Sans, JetBrains_Mono } from "next/font/google"
+import { Instrument_Serif, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google"
 import { ThemeProvider } from "@/components/theme-provider"
 import "./globals.css"
 
-const spaceGrotesk = Space_Grotesk({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["500", "600", "700"],
+  variable: "--font-serif",
+  weight: ["400"],
+  style: ["normal", "italic"],
 })
 
-const dmSans = DM_Sans({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
   weight: ["400", "500", "600", "700"],
@@ -24,19 +25,19 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf9f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d1016" },
+    { media: "(prefers-color-scheme: light)", color: "#faf8f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0d11" },
   ],
 }
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://scmlewis.github.io"),
   title: {
-    default: "@scmlewis — AI-Assisted Product Builder | Hong Kong Civic Tech & PWAs",
+    default: "Lewis (@scmlewis) — Product Builder | Hong Kong Civic Tech & PWAs",
     template: "%s | @scmlewis",
   },
   description:
-    "Portfolio of @scmlewis, an AI-assisted product builder in Hong Kong turning messy real-world data into fast, mobile-first decision tools, Hong Kong civic tech apps, and local-first PWAs.",
+    "Portfolio of @scmlewis, an AI-assisted product builder in Hong Kong turning real-world data into fast, thoughtfully crafted decision tools, civic tech apps, and local-first PWAs.",
   keywords: [
     "scmlewis",
     "AI-assisted product builder",
@@ -75,7 +76,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "@scmlewis — AI-Assisted Product Builder",
     description:
-      "Turning messy real-world data into fast, mobile-first Hong Kong decision tools, civic tech utilities, and local-first PWAs.",
+      "Turning messy real-world data into fast, thoughtfully crafted Hong Kong decision tools, civic tech utilities, and local-first PWAs.",
     url: "https://scmlewis.github.io/",
     siteName: "@scmlewis",
     locale: "en_US",
@@ -85,7 +86,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "@scmlewis — AI-Assisted Product Builder",
     description:
-      "Turning messy real-world data into fast, mobile-first Hong Kong decision tools & local-first PWAs.",
+      "Turning messy real-world data into fast, thoughtfully crafted Hong Kong decision tools & local-first PWAs.",
   },
   icons: {
     icon: [
@@ -115,13 +116,13 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
+      className={`${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body className="font-sans antialiased bg-background text-foreground selection:bg-primary/25 selection:text-foreground">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
           >
             Skip to content
           </a>

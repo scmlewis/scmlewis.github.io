@@ -5,7 +5,9 @@ import { Contact } from "@/components/contact"
 import { Navigation } from "@/components/navigation"
 import { projects } from "@/data/projects"
 
-const featuredApps = projects.filter((project) => project.featured)
+const featuredApps = projects
+  .filter((project) => project.featured)
+  .sort((a, b) => a.sortOrder - b.sortOrder)
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -79,7 +81,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <Navigation />
-      <Hero />
+      <Hero featuredProjects={featuredApps} />
       <Projects projects={projects} />
       <About />
       <Contact />
