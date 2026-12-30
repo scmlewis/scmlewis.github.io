@@ -31,14 +31,61 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://scmlewis.github.io"),
-  title: "@scmlewis — AI-Assisted Product Builder",
-  description: "AI-assisted product builder. I turn messy real-world data into decision tools.",
+  title: {
+    default: "@scmlewis — AI-Assisted Product Builder | Hong Kong Civic Tech & PWAs",
+    template: "%s | @scmlewis",
+  },
+  description:
+    "Portfolio of @scmlewis, an AI-assisted product builder in Hong Kong turning messy real-world data into fast, mobile-first decision tools, Hong Kong civic tech apps, and local-first PWAs.",
+  keywords: [
+    "scmlewis",
+    "AI-assisted product builder",
+    "Hong Kong civic tech",
+    "Hong Kong open data",
+    "decision tools",
+    "local-first PWA",
+    "Sushiro HK Live",
+    "ShadeWalk HK",
+    "HK.ETA",
+    "ParkingHK",
+    "ThermaPace",
+    "PortfolioLab",
+    "TypeScript",
+    "Next.js",
+    "Python",
+    "data analytics portfolio",
+  ],
+  authors: [{ name: "scmlewis", url: "https://github.com/scmlewis" }],
+  creator: "scmlewis",
+  publisher: "scmlewis",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
     title: "@scmlewis — AI-Assisted Product Builder",
-    description: "AI-assisted product builder. I turn messy real-world data into decision tools.",
-    url: "https://scmlewis.github.io",
+    description:
+      "Turning messy real-world data into fast, mobile-first Hong Kong decision tools, civic tech utilities, and local-first PWAs.",
+    url: "https://scmlewis.github.io/",
     siteName: "@scmlewis",
+    locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "@scmlewis — AI-Assisted Product Builder",
+    description:
+      "Turning messy real-world data into fast, mobile-first Hong Kong decision tools & local-first PWAs.",
   },
   icons: {
     icon: [
