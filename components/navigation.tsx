@@ -90,7 +90,7 @@ export function Navigation() {
             className="inline-flex items-baseline gap-1.5 py-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
             aria-label="Back to top"
           >
-            <span className="font-serif text-2xl leading-none tracking-tight">Lewis</span>
+            <span className="font-serif text-2xl leading-none tracking-tight">scmlewis</span>
             <span className="text-xs text-muted-foreground">/ Hong Kong</span>
           </a>
 

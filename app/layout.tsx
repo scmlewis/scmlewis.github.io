@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://scmlewis.github.io"),
   title: {
-    default: "Lewis (@scmlewis) — Product Builder | Hong Kong Civic Tech & PWAs",
+    default: "scmlewis — AI-Assisted Product Builder | Hong Kong Civic Tech & PWAs",
     template: "%s | @scmlewis",
   },
   description:
