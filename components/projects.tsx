@@ -65,10 +65,10 @@ function handleSpotlightMove(e: React.MouseEvent<HTMLElement>) {
 function ProjectIcon({ title, size = "sm" }: { title: string; size?: "sm" | "md" }) {
   const Icon = projectIcons[title] ?? Layers
   const box = size === "md" ? "size-10 rounded-xl" : "size-8 rounded-lg"
-  const glyph = size === "md" ? "size-4.5" : "size-4"
+  const glyph = size === "md" ? "size-4" : "size-4"
   return (
     <span
-      className={`grid shrink-0 place-items-center bg-primary/12 text-primary border border-primary/20 ${box}`}
+      className={`grid shrink-0 place-items-center bg-primary/12 text-primary ${box}`}
       aria-hidden="true"
     >
       <Icon className={glyph} />
@@ -92,7 +92,6 @@ export function Projects({ projects }: { projects: Project[] }) {
 
   const popularTech = ["TypeScript", "React", "PWA", "Python", "Streamlit", "Next.js"]
 
-  // Keyboard shortcut: "/" focuses search, Escape clears
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -140,20 +139,20 @@ export function Projects({ projects }: { projects: Project[] }) {
     setActiveTech(null)
   }
 
+  const activeTabId =
+    activeCategory === "ALL"
+      ? "catalog-tab-all"
+      : `catalog-tab-${PROJECT_CATEGORIES.indexOf(activeCategory)}`
+
   return (
     <section id="projects" className="px-4 py-14 md:py-20">
       <div className="container mx-auto max-w-6xl space-y-16">
-        {/* 01 / Featured Bento Grid */}
+        {/* Featured Bento Grid */}
         <div className="space-y-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-1.5">
-              <p className="font-mono text-xs uppercase tracking-widest text-primary">
-                01 / Featured Products
-              </p>
-              <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-                Selected builds
-              </h2>
-            </div>
+            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              Selected builds
+            </h2>
             <p className="max-w-md text-sm text-muted-foreground">
               Flagship decision tools and local-first utilities built around real-time feeds and everyday friction.
             </p>
@@ -161,26 +160,26 @@ export function Projects({ projects }: { projects: Project[] }) {
 
           {/* Anchor Bento Row (2 wide cards) */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {anchorFeatured.map((project, idx) => (
+            {anchorFeatured.map((project) => (
               <article
                 key={project.title}
                 onMouseMove={handleSpotlightMove}
-                className="spotlight-card surface-card group flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-6 hover:border-primary/40"
+                className="spotlight-card group flex flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/45"
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <ProjectIcon title={project.title} size="md" />
                       <div>
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-primary">
-                          0{idx + 1} · {categoryShortLabels[project.category]}
-                        </span>
                         <h3 className="font-display text-xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
                           {project.title}
                         </h3>
+                        <p className="text-xs text-muted-foreground">
+                          {categoryShortLabels[project.category]}
+                        </p>
                       </div>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/25 bg-primary/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-primary">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2.5 py-1 text-[11px] font-medium text-primary">
                       <Sparkles className="size-3" aria-hidden="true" />
                       Flagship
                     </span>
@@ -194,7 +193,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                     {project.technologies.map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-md bg-secondary/80 px-2 py-0.5 font-mono text-[11px] text-secondary-foreground"
+                        className="rounded-md bg-secondary/80 px-2 py-0.5 text-xs text-secondary-foreground"
                       >
                         {tech}
                       </span>
@@ -202,12 +201,12 @@ export function Projects({ projects }: { projects: Project[] }) {
                   </div>
                 </div>
 
-                <div className="mt-6 flex items-center gap-2 border-t border-border/70 pt-4">
+                <div className="mt-6 flex items-center gap-2 border-t border-border pt-4">
                   {project.live && (
                     <Button
                       size="sm"
                       asChild
-                      className="rounded-lg h-8 px-3.5 text-xs font-medium active:scale-[0.98]"
+                      className="rounded-lg h-9 px-3.5 text-xs font-medium active:scale-[0.98]"
                     >
                       <a
                         href={project.live}
@@ -224,7 +223,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                     variant="outline"
                     size="sm"
                     asChild
-                    className="rounded-lg h-8 px-3 text-xs bg-transparent active:scale-[0.98]"
+                    className="rounded-lg h-9 px-3.5 text-xs bg-transparent active:scale-[0.98]"
                   >
                     <a
                       href={project.github}
@@ -247,7 +246,7 @@ export function Projects({ projects }: { projects: Project[] }) {
               <article
                 key={project.title}
                 onMouseMove={handleSpotlightMove}
-                className="spotlight-card surface-card group flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 hover:border-primary/40"
+                className="spotlight-card group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/45"
               >
                 <div className="space-y-3">
                   <div className="flex items-center gap-2.5">
@@ -256,21 +255,21 @@ export function Projects({ projects }: { projects: Project[] }) {
                       <h3 className="font-display text-base font-semibold tracking-tight text-foreground truncate group-hover:text-primary transition-colors">
                         {project.title}
                       </h3>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {categoryShortLabels[project.category]}
                       </p>
                     </div>
                   </div>
 
-                  <p className="text-xs leading-relaxed text-muted-foreground line-clamp-3">
+                  <p className="text-sm leading-relaxed text-muted-foreground line-clamp-3">
                     {project.description}
                   </p>
 
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {project.technologies.slice(0, 3).map((tech) => (
                       <span
                         key={tech}
-                        className="rounded-md bg-secondary/75 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                        className="rounded-md bg-secondary/75 px-2 py-0.5 text-[11px] text-muted-foreground"
                       >
                         {tech}
                       </span>
@@ -278,12 +277,12 @@ export function Projects({ projects }: { projects: Project[] }) {
                   </div>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-3">
+                <div className="mt-5 flex items-center justify-between border-t border-border pt-3">
                   <a
                     href={project.github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                    className="inline-flex min-h-8 items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-1"
                   >
                     <Github className="size-3.5" aria-hidden="true" />
                     Source
@@ -293,7 +292,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                       href={project.live}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                      className="inline-flex min-h-8 items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-1"
                     >
                       Live App
                       <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -305,57 +304,54 @@ export function Projects({ projects }: { projects: Project[] }) {
           </div>
         </div>
 
-        {/* 02 / Complete Catalog Index */}
-        <div className="space-y-5">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div className="space-y-1">
-              <p className="font-mono text-xs uppercase tracking-widest text-primary">
-                02 / Full Catalog
-              </p>
-              <div className="flex items-baseline gap-3">
-                <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-                  All projects
-                </h2>
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                  {filteredProjects.length} of {projects.length}
-                </span>
-              </div>
-            </div>
+        {/* Complete Catalog Index */}
+        <div className="space-y-5 pt-4">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+              All projects
+            </h2>
+            <span className="font-mono text-xs text-muted-foreground tabular-nums">
+              {filteredProjects.length} / {projects.length}
+            </span>
           </div>
 
           {/* Filter & Search Bar */}
-          <div className="rounded-2xl border border-border/80 bg-card/70 p-4 space-y-3.5">
+          <div className="rounded-2xl border border-border bg-card/75 p-4 space-y-3.5">
             {/* Category tabs */}
-            <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter projects by category">
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects by category">
               <button
+                id="catalog-tab-all"
                 type="button"
                 role="tab"
                 aria-selected={activeCategory === "ALL"}
+                aria-controls="catalog-tabpanel"
                 onClick={() => setActiveCategory("ALL")}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   activeCategory === "ALL"
                     ? "bg-primary text-primary-foreground"
-                    : "bg-secondary/70 text-muted-foreground hover:text-foreground hover:bg-secondary"
+                    : "bg-secondary/75 text-muted-foreground hover:text-foreground hover:bg-secondary"
                 }`}
               >
                 <span>All</span>
-                <span className="font-mono text-[10px] opacity-80 tabular-nums">{categoryCounts.ALL}</span>
+                <span className="font-mono text-[11px] opacity-80 tabular-nums">{categoryCounts.ALL}</span>
               </button>
-              {PROJECT_CATEGORIES.map((category) => (
+              {PROJECT_CATEGORIES.map((category, idx) => (
                 <button
                   key={category}
+                  id={`catalog-tab-${idx}`}
                   type="button"
                   role="tab"
                   aria-selected={activeCategory === category}
+                  aria-controls="catalog-tabpanel"
                   onClick={() => setActiveCategory(category)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     activeCategory === category
                       ? "bg-primary text-primary-foreground"
-                      : "bg-secondary/70 text-muted-foreground hover:text-foreground hover:bg-secondary"
+                      : "bg-secondary/75 text-muted-foreground hover:text-foreground hover:bg-secondary"
                   }`}
                 >
                   <span>{categoryShortLabels[category]}</span>
-                  <span className="font-mono text-[10px] opacity-80 tabular-nums">
+                  <span className="font-mono text-[11px] opacity-80 tabular-nums">
                     {categoryCounts[category]}
                   </span>
                 </button>
@@ -363,10 +359,10 @@ export function Projects({ projects }: { projects: Project[] }) {
             </div>
 
             {/* Search + Tech filter row */}
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-              <InputGroup className="rounded-xl sm:max-w-xs bg-background/70">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <InputGroup className="rounded-xl sm:max-w-xs bg-background/80">
                 <InputGroupAddon>
-                  <Search className="h-3.5 w-3.5 text-muted-foreground" />
+                  <Search className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 </InputGroupAddon>
                 <InputGroupInput
                   ref={searchInputRef}
@@ -377,7 +373,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                     if (e.key === "Escape") setSearchQuery("")
                   }}
                   aria-label="Search projects"
-                  className="text-xs"
+                  className="text-sm"
                 />
                 {searchQuery && (
                   <InputGroupAddon align="inline-end">
@@ -385,9 +381,9 @@ export function Projects({ projects }: { projects: Project[] }) {
                       type="button"
                       onClick={() => setSearchQuery("")}
                       aria-label="Clear search"
-                      className="hover:text-foreground"
+                      className="inline-flex size-7 items-center justify-center rounded-md hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <X className="h-3.5 w-3.5 text-muted-foreground" />
+                      <X className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                     </button>
                   </InputGroupAddon>
                 )}
@@ -398,11 +394,12 @@ export function Projects({ projects }: { projects: Project[] }) {
                   <button
                     key={tech}
                     type="button"
+                    aria-pressed={activeTech === tech}
                     onClick={() => setActiveTech(activeTech === tech ? null : tech)}
-                    className={`rounded-md px-2.5 py-1 font-mono text-[11px] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    className={`min-h-8 rounded-full px-3 py-1 text-xs font-medium transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       activeTech === tech
                         ? "bg-primary/20 text-primary border border-primary/50"
-                        : "bg-background/60 text-muted-foreground border border-border/70 hover:text-foreground hover:border-border"
+                        : "bg-background/70 text-muted-foreground border border-border hover:text-foreground"
                     }`}
                   >
                     {tech}
@@ -412,7 +409,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="px-2 py-1 font-mono text-[11px] text-primary hover:underline"
+                    className="min-h-8 px-2.5 py-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                   >
                     Reset
                   </button>
@@ -421,90 +418,92 @@ export function Projects({ projects }: { projects: Project[] }) {
             </div>
           </div>
 
-          {/* Empty state */}
-          {filteredProjects.length === 0 ? (
-            <div className="rounded-2xl border border-border/80 bg-card/60 py-14 text-center">
-              <p className="text-sm text-muted-foreground">No projects match your current filters.</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={clearFilters}
-                className="mt-4 rounded-lg bg-transparent"
-              >
-                Reset filters
-              </Button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {filteredProjects.map((project) => (
-                <article
-                  key={project.title}
-                  className="group flex flex-col justify-between gap-3 rounded-xl border border-border/70 bg-card/65 p-4 hover:border-primary/35 hover:bg-card"
+          {/* Tabpanel results */}
+          <div id="catalog-tabpanel" role="tabpanel" aria-labelledby={activeTabId}>
+            {filteredProjects.length === 0 ? (
+              <div className="rounded-2xl border border-border bg-card/60 py-14 text-center">
+                <p className="text-sm text-muted-foreground">No projects match your current filters.</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={clearFilters}
+                  className="mt-4 rounded-lg bg-transparent"
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <ProjectIcon title={project.title} size="sm" />
-                        <div className="min-w-0">
-                          <h3 className="font-display text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
-                            {project.title}
-                          </h3>
-                          <p className="font-mono text-[10px] text-muted-foreground">
-                            {categoryShortLabels[project.category]}
-                          </p>
+                  Reset filters
+                </Button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {filteredProjects.map((project) => (
+                  <article
+                    key={project.title}
+                    className="group flex flex-col justify-between gap-3 rounded-xl border border-border bg-card/70 p-4 transition-colors hover:border-primary/40 hover:bg-card"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <ProjectIcon title={project.title} size="sm" />
+                          <div className="min-w-0">
+                            <h3 className="font-display text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
+                              {project.title}
+                            </h3>
+                            <p className="text-xs text-muted-foreground">
+                              {categoryShortLabels[project.category]}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <a
+                            href={project.github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`View ${project.title} source on GitHub`}
+                            title="Source code"
+                            className="inline-flex size-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-colors active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <Github className="size-4" aria-hidden="true" />
+                          </a>
+                          {project.live && (
+                            <a
+                              href={project.live}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Open ${project.title} live demo`}
+                              className="inline-flex h-9 items-center gap-1 rounded-lg bg-primary/14 px-3 text-xs font-medium text-primary hover:bg-primary hover:text-primary-foreground transition-colors active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              Live
+                              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                            </a>
+                          )}
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <a
-                          href={project.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`View ${project.title} source on GitHub`}
-                          title="Source code"
-                          className="inline-flex size-7 items-center justify-center rounded-lg border border-border/80 text-muted-foreground hover:text-foreground hover:border-border active:scale-[0.96]"
-                        >
-                          <Github className="size-3.5" />
-                        </a>
-                        {project.live && (
-                          <a
-                            href={project.live}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Open ${project.title} live demo`}
-                            className="inline-flex h-7 items-center gap-1 rounded-lg bg-primary/14 px-2.5 font-mono text-[11px] font-medium text-primary hover:bg-primary hover:text-primary-foreground active:scale-[0.96]"
-                          >
-                            Live
-                            <ArrowUpRight className="size-3" />
-                          </a>
-                        )}
-                      </div>
+                      <p className="text-xs leading-relaxed text-muted-foreground line-clamp-2">
+                        {project.description}
+                      </p>
                     </div>
 
-                    <p className="text-xs leading-relaxed text-muted-foreground line-clamp-2">
-                      {project.description}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1 pt-0.5">
-                    {project.technologies.slice(0, 4).map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded bg-secondary/70 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                    {project.technologies.length > 4 && (
-                      <span className="rounded bg-secondary/70 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                        +{project.technologies.length - 4}
-                      </span>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {project.technologies.slice(0, 4).map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded bg-secondary/75 px-2 py-0.5 text-[11px] text-muted-foreground"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                      {project.technologies.length > 4 && (
+                        <span className="rounded bg-secondary/75 px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+                          +{project.technologies.length - 4}
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </section>

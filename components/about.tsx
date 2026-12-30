@@ -1,5 +1,3 @@
-"use client"
-
 const stackGroups = [
   {
     label: "Data, Modeling & AI",
@@ -26,14 +24,11 @@ export function About() {
   return (
     <section id="about" className="px-4 py-14 md:py-20">
       <div className="container mx-auto max-w-6xl">
-        <div className="surface-card rounded-2xl border border-border/80 bg-card/85 p-6 md:p-10">
+        <div className="rounded-2xl border border-border bg-card p-6 md:p-10">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left: Narrative */}
             <div className="lg:col-span-6 flex flex-col justify-between gap-6">
-              <div className="space-y-4">
-                <p className="font-mono text-xs uppercase tracking-widest text-primary">
-                  03 / About &amp; Approach
-                </p>
+              <div className="space-y-4 max-w-prose">
                 <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl text-balance">
                   From messy public feeds to one-glance decisions.
                 </h2>
@@ -48,32 +43,32 @@ export function About() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/70 pt-4 font-mono text-[11px] text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
                 <span>Decision tools</span>
-                <span className="text-border">/</span>
+                <span className="text-border" aria-hidden="true">·</span>
                 <span>Hong Kong civic data</span>
-                <span className="text-border">/</span>
+                <span className="text-border" aria-hidden="true">·</span>
                 <span>Local-first PWAs</span>
               </div>
             </div>
 
             {/* Right: Stack Matrix */}
-            <div className="lg:col-span-6 flex flex-col justify-center gap-6 lg:border-l lg:border-border/70 lg:pl-10">
+            <div className="lg:col-span-6 flex flex-col justify-center gap-6 lg:border-l lg:border-border lg:pl-10">
               {stackGroups.map((group) => (
                 <div key={group.label} className="space-y-3">
                   <div>
-                    <h3 className="font-display text-sm font-semibold text-foreground">
+                    <h3 className="font-display text-base font-semibold text-foreground">
                       {group.label}
                     </h3>
-                    <p className="font-mono text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {group.sublabel}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {group.items.map((skill) => (
                       <span
                         key={skill}
-                        className="rounded-lg border border-border/80 bg-background/70 px-3 py-1.5 font-mono text-xs text-foreground/90 hover:border-primary/50 hover:text-primary transition-colors cursor-default"
+                        className="rounded-lg border border-border bg-background/70 px-3 py-1.5 text-xs font-medium text-foreground/90"
                       >
                         {skill}
                       </span>

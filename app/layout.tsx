@@ -125,7 +125,6 @@ export default function RootLayout({
           >
             Skip to content
           </a>
-          <div className="bg-grain pointer-events-none fixed inset-0 z-40 opacity-[0.03] dark:opacity-[0.045]" aria-hidden="true" />
           {children}
         </ThemeProvider>
       </body>
