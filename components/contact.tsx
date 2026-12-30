@@ -1,6 +1,6 @@
 "use client"
 
-import { Github, ArrowUpRight, FileUser } from "lucide-react"
+import { Github, ArrowUpRight } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 export function Contact() {
@@ -43,16 +43,6 @@ export function Contact() {
                 <p className="text-xs opacity-80">@scmlewis</p>
               </div>
               <ArrowUpRight className="h-4 w-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </a>
-            <a
-              href="https://scmlewis.github.io/CV/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 self-start rounded-full border border-on-primary-container/25 px-4 py-2 text-sm font-medium transition-all duration-200 hover:bg-on-primary-container/10 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:self-center"
-            >
-              <FileUser aria-hidden="true" className="size-4" />
-              Interactive CV
-              <ArrowUpRight aria-hidden="true" className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
           </div>
 

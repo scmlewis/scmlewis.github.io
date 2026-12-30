@@ -18,8 +18,6 @@ export interface Project {
   sortOrder: number
 }
 
-export const PUBLIC_REPO_COUNT = 39
-
 export const projects: Project[] = [
   // Hong Kong Civic Tech & Open Data
   {

@@ -1,18 +1,9 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { Github, MapPin, ArrowRight, Sparkles, Activity } from "lucide-react"
-import { PUBLIC_REPO_COUNT } from "@/data/projects"
-
-function CountUp({ target, suffix = "" }: { target: number; suffix?: string }) {
-  return <dd className="text-2xl md:text-3xl font-bold text-primary tabular-nums">{target}{suffix}</dd>
-}
+import { Github, MapPin, ArrowRight, Sparkles } from "lucide-react"
 
 export function Hero() {
-  const stats = [
-    { target: PUBLIC_REPO_COUNT, suffix: "", label: "Public repositories" }
-  ]
-
   return (
     <section className="px-4 pt-24 pb-12 md:pt-28 md:pb-16">
       <div className="container mx-auto max-w-5xl">
@@ -63,21 +54,6 @@ export function Hero() {
                 <a href="#contact">Get in Touch</a>
               </Button>
             </div>
-
-            <dl className="grid grid-cols-1 gap-3 pt-4 max-w-xs">
-              {stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="group rounded-2xl bg-secondary px-4 py-3 transition-all duration-300 hover:bg-primary-container hover:-translate-y-1 hover:shadow-md"
-                >
-                  <div className="flex items-center gap-2">
-                    <Activity aria-hidden="true" className="size-4 text-primary transition-transform group-hover:scale-110" />
-                    <CountUp target={stat.target} suffix={stat.suffix} />
-                  </div>
-                  <dt className="text-xs text-muted-foreground mt-0.5">{stat.label}</dt>
-                </div>
-              ))}
-            </dl>
           </div>
         </div>
       </div>
