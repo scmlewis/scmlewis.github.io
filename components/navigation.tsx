@@ -5,17 +5,45 @@ import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { Menu, X, Sun, Moon, Github } from "lucide-react"
 
+const navLinks = [
+  { href: "#projects", label: "Work" },
+  { href: "#about", label: "About" },
+  { href: "#contact", label: "Contact" },
+] as const
+
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState("")
   const [mounted, setMounted] = useState(false)
+  const [pillStyle, setPillStyle] = useState<{ left: number; width: number; opacity: number }>({
+    left: 0,
+    width: 0,
+    opacity: 0,
+  })
   const progressBarRef = useRef<HTMLDivElement>(null)
+  const navContainerRef = useRef<HTMLDivElement>(null)
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({})
   const { resolvedTheme, setTheme } = useTheme()
 
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  // Update gliding active pill position
+  useEffect(() => {
+    const activeEl = activeSection ? linkRefs.current[activeSection] : null
+    const container = navContainerRef.current
+    if (!activeEl || !container) {
+      setPillStyle((prev) => (prev.opacity === 0 ? prev : { ...prev, opacity: 0 }))
+      return
+    }
+    setPillStyle({
+      left: activeEl.offsetLeft,
+      width: activeEl.offsetWidth,
+      opacity: 1,
+    })
+  }, [activeSection])
 
   useEffect(() => {
     let rafId = 0
@@ -39,7 +67,7 @@ export function Navigation() {
         const element = document.getElementById(section)
         if (!element) return false
         const rect = element.getBoundingClientRect()
-        return rect.top <= 140 && rect.bottom >= 140
+        return rect.top <= 160 && rect.bottom >= 160
       })
       const nextActive = current ? `#${current}` : scrollY < 180 ? "" : undefined
       if (nextActive !== undefined) {
@@ -59,21 +87,15 @@ export function Navigation() {
     }
   }, [])
 
-  const navLinks = [
-    { href: "#projects", label: "Work" },
-    { href: "#about", label: "About" },
-    { href: "#contact", label: "Contact" },
-  ]
-
   const toggleTheme = () => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark")
   }
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-250 ${
         isScrolled
-          ? "bg-background/90 backdrop-blur-md border-b border-border"
+          ? "bg-background/88 backdrop-blur-md border-b border-border"
           : "bg-transparent"
       }`}
     >
@@ -90,21 +112,36 @@ export function Navigation() {
             className="inline-flex items-baseline gap-1.5 py-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
             aria-label="Back to top"
           >
-            <span className="text-2xl font-semibold leading-none tracking-tight">scmlewis</span>
+            <span className="font-serif text-2xl leading-none tracking-tight">scmlewis</span>
             <span className="text-xs text-muted-foreground">/ Hong Kong</span>
           </a>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1 rounded-full border border-border bg-card/85 p-1">
+          {/* Desktop Navigation with gliding active pill */}
+          <div
+            ref={navContainerRef}
+            className="relative hidden md:flex items-center gap-1 rounded-full border border-border bg-card/85 p-1"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1 bottom-1 rounded-full bg-primary transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              style={{
+                transform: `translate3d(${pillStyle.left - 4}px, 0, 0)`,
+                width: `${pillStyle.width}px`,
+                opacity: pillStyle.opacity,
+              }}
+            />
             {navLinks.map((link) => (
               <a
                 key={link.href}
+                ref={(el) => {
+                  linkRefs.current[link.href] = el
+                }}
                 href={link.href}
                 aria-current={activeSection === link.href ? "location" : undefined}
-                className={`text-sm font-medium px-4 py-1.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`relative z-10 text-sm font-medium px-4 py-1.5 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   activeSection === link.href
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/70"
+                    ? "text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {link.label}
@@ -119,7 +156,7 @@ export function Navigation() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub profile"
-              className="hidden sm:inline-flex size-10 items-center justify-center rounded-full border border-border bg-card/85 text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="hidden sm:inline-flex size-10 items-center justify-center rounded-full border border-border bg-card/85 text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-all duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Github className="size-4" aria-hidden="true" />
             </a>
@@ -127,7 +164,7 @@ export function Navigation() {
               type="button"
               onClick={toggleTheme}
               aria-label={mounted && resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card/85 text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card/85 text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-all duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {mounted ? (
                 resolvedTheme === "dark" ? (

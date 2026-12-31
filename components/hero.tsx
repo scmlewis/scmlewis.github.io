@@ -1,6 +1,20 @@
+"use client"
+
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { ProjectArtwork } from "@/components/project-visuals"
 import type { Project } from "@/data/projects"
-import { ArrowRight, ArrowUpRight, Github } from "lucide-react"
+import {
+  Github,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+} from "lucide-react"
+
+const AUTO_ADVANCE_MS = 6000
 
 const shortCategory: Record<Project["category"], string> = {
   "Hong Kong Civic Tech & Open Data": "Hong Kong Civic Tech",
@@ -9,15 +23,119 @@ const shortCategory: Record<Project["category"], string> = {
   "Data Analytics, Predictive Analytics & ML Models": "Data & Analytics",
 }
 
+const slideAuras: Record<string, string> = {
+  "Sushiro HK Live": "rgba(251, 113, 133, 0.14)",
+  "ShadeWalk HK": "rgba(45, 212, 191, 0.14)",
+  "HK.ETA": "rgba(59, 130, 246, 0.14)",
+  ParkingHK: "rgba(52, 211, 153, 0.14)",
+  ThermaPace: "rgba(249, 115, 22, 0.14)",
+  "PDF Studio": "rgba(167, 139, 250, 0.14)",
+  "Pour-Over Companion": "rgba(245, 158, 11, 0.14)",
+  PortfolioLab: "rgba(56, 189, 248, 0.14)",
+}
+
 export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [direction, setDirection] = useState<1 | -1>(1)
+  const [isPaused, setIsPaused] = useState(false)
+  const [isHovering, setIsHovering] = useState(false)
+  const [isInView, setIsInView] = useState(true)
+  const dragStartX = useRef<number | null>(null)
+  const sectionRef = useRef<HTMLElement>(null)
+  const total = featuredProjects.length
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    if (mq.matches) setIsPaused(true)
+  }, [])
+
+  // Pause nonessential autoplay when scrolled out of viewport
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.15 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  const goTo = useCallback(
+    (nextIndex: number, dir?: 1 | -1) => {
+      setActiveIndex((prev) => {
+        if (nextIndex === prev) return prev
+        const computedDir = dir ?? (nextIndex > prev ? 1 : -1)
+        setDirection(computedDir)
+        return (nextIndex + total) % total
+      })
+    },
+    [total],
+  )
+
+  const goNext = useCallback(() => {
+    setDirection(1)
+    setActiveIndex((prev) => (prev + 1) % total)
+  }, [total])
+
+  const goPrev = useCallback(() => {
+    setDirection(-1)
+    setActiveIndex((prev) => (prev - 1 + total) % total)
+  }, [total])
+
+  const isRunning = !isPaused && !isHovering && isInView && total > 1
+
+  useEffect(() => {
+    if (!isRunning) return
+    const timer = window.setInterval(goNext, AUTO_ADVANCE_MS)
+    return () => window.clearInterval(timer)
+  }, [isRunning, goNext, activeIndex])
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    dragStartX.current = e.clientX
+  }
+
+  const onPointerUp = (e: React.PointerEvent) => {
+    if (dragStartX.current === null) return
+    const delta = e.clientX - dragStartX.current
+    dragStartX.current = null
+    if (delta < -48) goNext()
+    else if (delta > 48) goPrev()
+  }
+
+  const onPointerCancel = () => {
+    dragStartX.current = null
+  }
+
+  const activeProject = featuredProjects[activeIndex] ?? featuredProjects[0]
+  const auraColor = slideAuras[activeProject?.title] ?? "rgba(45, 212, 191, 0.12)"
+  const artworkAnim = direction === 1 ? "animate-artwork-next" : "animate-artwork-prev"
+  const copyAnim = direction === 1 ? "animate-copy-next" : "animate-copy-prev"
+
   return (
-    <section className="px-4 pt-28 pb-14 md:pt-36 md:pb-20">
-      <div className="container mx-auto max-w-6xl space-y-14 md:space-y-16">
-        {/* Header */}
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden px-4 pt-28 pb-14 md:pt-36 md:pb-20"
+    >
+      {/* Dynamic ambient aura that shifts smoothly with each showcase slide */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[560px] transition-[background] duration-700 ease-out"
+        style={{
+          background: `radial-gradient(ellipse 75% 55% at 50% 0%, ${auraColor}, transparent 72%)`,
+        }}
+      />
+
+      <div className="container relative mx-auto max-w-6xl space-y-12 md:space-y-14">
+        {/* Editorial Hero Header */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <div className="space-y-5 lg:col-span-8">
-            <h1 className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-balance sm:text-5xl md:text-6xl">
-              Turning everyday data into effortless decisions.
+          <div className="lg:col-span-8 space-y-5">
+            <h1 className="text-4xl font-semibold tracking-[-0.03em] leading-[1.06] text-balance sm:text-5xl md:text-6xl">
+              Turning everyday data into{" "}
+              <span className="font-serif italic font-normal text-primary tracking-normal">
+                effortless
+              </span>{" "}
+              decisions.
             </h1>
             <p className="max-w-2xl text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
               AI-assisted product builder in Hong Kong — designing fast, calm, mobile-first web apps and local-first
@@ -25,14 +143,23 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 lg:col-span-4 lg:justify-end">
-            <Button asChild size="lg" className="rounded-full px-6 font-medium active:scale-[0.98]">
+          <div className="lg:col-span-4 flex flex-wrap items-center gap-3 lg:justify-end">
+            <Button
+              asChild
+              size="lg"
+              className="rounded-full px-6 font-medium transition-transform duration-200 active:scale-[0.97] group"
+            >
               <a href="#projects" className="flex items-center gap-2">
                 Browse Catalog
-                <ArrowRight className="size-4" aria-hidden="true" />
+                <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
               </a>
             </Button>
-            <Button variant="outline" asChild size="lg" className="rounded-full px-5 active:scale-[0.98]">
+            <Button
+              variant="outline"
+              asChild
+              size="lg"
+              className="rounded-full px-5 bg-card/60 hover:bg-card transition-transform duration-200 active:scale-[0.97]"
+            >
               <a
                 href="https://github.com/scmlewis"
                 target="_blank"
@@ -46,64 +173,190 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
           </div>
         </div>
 
-        {/* Featured projects: static, scannable grid (replaces the auto-advancing carousel) */}
-        {featuredProjects.length > 0 && (
-          <section aria-labelledby="featured-heading" className="space-y-5">
-            <div className="flex items-baseline justify-between border-b border-border pb-3">
-              <h2 id="featured-heading" className="text-sm font-medium text-muted-foreground">
-                Featured
-              </h2>
-              <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                {featuredProjects.length} projects
-              </span>
-            </div>
+        {/* Auto-Advancing Editorial Showcase Carousel */}
+        {activeProject && (
+          <div
+            className="rounded-[1.75rem] border border-border bg-card overflow-hidden transition-colors duration-300"
+            onMouseEnter={() => setIsHovering(true)}
+            onMouseLeave={() => setIsHovering(false)}
+            onFocusCapture={() => setIsHovering(true)}
+            onBlurCapture={() => setIsHovering(false)}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Featured products showcase"
+          >
+            {/* Main slide stage */}
+            <div
+              className="grid grid-cols-1 lg:grid-cols-12 touch-pan-y select-none"
+              onPointerDown={onPointerDown}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerCancel}
+            >
+              {/* Visual Artwork Canvas with choreographed directional entrance */}
+              <div className="lg:col-span-7 p-4 sm:p-6 lg:p-7 bg-secondary/35 flex items-center justify-center overflow-hidden">
+                <div
+                  key={`art-${activeProject.title}`}
+                  className={`relative w-full aspect-[3/2] overflow-hidden rounded-2xl ${artworkAnim}`}
+                >
+                  <ProjectArtwork title={activeProject.title} />
+                </div>
+              </div>
 
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {featuredProjects.map((project) => (
-                <li key={project.title} className="flex">
-                  <article className="flex w-full flex-col justify-between gap-6 rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/25">
-                    <div className="space-y-2.5">
-                      <p className="text-xs text-muted-foreground">{shortCategory[project.category]}</p>
-                      <h3 className="text-lg font-semibold tracking-tight">{project.title}</h3>
-                      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                        {project.description}
-                      </p>
-                    </div>
+              {/* Editorial Story Panel with staggered directional copy entrance */}
+              <div className="lg:col-span-5 p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-8">
+                <div key={`copy-${activeProject.title}`} className="space-y-4">
+                  <div className={`flex items-center justify-between gap-3 ${copyAnim}`}>
+                    <span className="inline-flex items-center rounded-full bg-primary/12 px-3 py-1 text-xs font-medium text-primary">
+                      {shortCategory[activeProject.category]}
+                    </span>
+                    <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                      {String(activeIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+                    </span>
+                  </div>
 
-                    <div className="space-y-4">
-                      <p className="truncate font-mono text-xs text-muted-foreground">
-                        {project.technologies.slice(0, 4).join(" · ")}
-                      </p>
-                      <div className="flex items-center gap-4 text-sm font-medium">
-                        {project.live && (
-                          <a
-                            href={project.live}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Open ${project.title} live demo`}
-                            className="inline-flex items-center gap-1 rounded-sm text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            Open
-                            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                          </a>
-                        )}
+                  <div className={`space-y-3 ${copyAnim}`} style={{ animationDelay: "50ms" }}>
+                    <h2 className="text-3xl font-semibold tracking-[-0.025em] text-foreground sm:text-4xl">
+                      {activeProject.title}
+                    </h2>
+                    <p className="text-sm leading-relaxed text-muted-foreground sm:text-base text-pretty">
+                      {activeProject.description}
+                    </p>
+                  </div>
+
+                  <div
+                    className={`flex flex-wrap gap-1.5 pt-1 ${copyAnim}`}
+                    style={{ animationDelay: "100ms" }}
+                  >
+                    {activeProject.technologies.map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-full bg-secondary px-2.5 py-1 text-xs text-secondary-foreground"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Slide CTA + Controls */}
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {activeProject.live && (
+                      <Button
+                        asChild
+                        size="default"
+                        className="rounded-full px-5 font-medium transition-transform duration-200 active:scale-[0.97] group"
+                      >
                         <a
-                          href={project.github}
+                          href={activeProject.live}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`View ${project.title} source on GitHub`}
-                          className="inline-flex items-center gap-1.5 rounded-sm text-foreground/80 underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="flex items-center gap-1.5"
                         >
-                          <Github className="size-3.5" aria-hidden="true" />
-                          Source
+                          Open Live App
+                          <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                         </a>
-                      </div>
+                      </Button>
+                    )}
+                    <Button
+                      variant="outline"
+                      asChild
+                      size="default"
+                      className="rounded-full px-4 bg-transparent transition-transform duration-200 active:scale-[0.97]"
+                    >
+                      <a
+                        href={activeProject.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5"
+                      >
+                        <Github className="size-4" aria-hidden="true" />
+                        Source
+                      </a>
+                    </Button>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-border pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setIsPaused((p) => !p)}
+                      aria-label={isPaused ? "Resume auto-advance" : "Pause auto-advance"}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {isPaused ? (
+                        <>
+                          <Play className="size-3.5" aria-hidden="true" />
+                          Play
+                        </>
+                      ) : (
+                        <>
+                          <Pause className="size-3.5" aria-hidden="true" />
+                          {isHovering ? "Paused on hover" : "Auto-playing"}
+                        </>
+                      )}
+                    </button>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={goPrev}
+                        aria-label="Previous featured project"
+                        className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background/60 text-foreground hover:bg-secondary transition-all duration-150 active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <ChevronLeft className="size-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={goNext}
+                        aria-label="Next featured project"
+                        className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background/60 text-foreground hover:bg-secondary transition-all duration-150 active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <ChevronRight className="size-4" aria-hidden="true" />
+                      </button>
                     </div>
-                  </article>
-                </li>
-              ))}
-            </ul>
-          </section>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Filmstrip Selector with Auto-Progress Indicator */}
+            <div className="border-t border-border bg-background/40 px-4 py-3 sm:px-6">
+              <div className="flex items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {featuredProjects.map((project, idx) => {
+                  const isActive = idx === activeIndex
+                  return (
+                    <button
+                      key={project.title}
+                      type="button"
+                      onClick={() => goTo(idx)}
+                      aria-label={`Show ${project.title}`}
+                      aria-current={isActive ? "true" : undefined}
+                      className={`relative shrink-0 overflow-hidden rounded-full px-3.5 py-2 text-xs font-medium transition-colors duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        isActive
+                          ? "bg-secondary text-foreground"
+                          : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                      }`}
+                    >
+                      <span className="relative z-10">{project.title}</span>
+                      {isActive && isRunning && (
+                        <span
+                          key={`${activeIndex}-progress`}
+                          aria-hidden="true"
+                          className="animate-carousel-progress absolute inset-x-0 bottom-0 h-[2.5px] bg-primary"
+                        />
+                      )}
+                      {isActive && !isRunning && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 h-[2.5px] bg-primary/60"
+                        />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </section>

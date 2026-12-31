@@ -21,7 +21,7 @@ export function ProjectArtwork({ title, className = "" }: { title: string; class
           <rect width="480" height="320" rx="20" fill="url(#sushiro-glow)" />
           {/* Floating queue ticket card */}
           <rect x="40" y="42" width="236" height="236" rx="22" fill="#181b24" stroke="#ffffff" strokeOpacity="0.1" />
-          <circle cx="68" cy="70" r="5" fill="#fb7185" />
+          <circle cx="68" cy="70" r="5" fill="#fb7185" className="svg-pulse" />
           <rect x="82" y="66" width="84" height="8" rx="4" fill="#ffffff" fillOpacity="0.22" />
           <text x="64" y="138" fill="#ffffff" fontSize="54" fontWeight="700" fontFamily="system-ui, sans-serif" letterSpacing="-2">148</text>
           <text x="64" y="162" fill="#fda4af" fontSize="13" fontWeight="500" fontFamily="system-ui, sans-serif">Now seating · Mong Kok</text>
@@ -33,9 +33,11 @@ export function ProjectArtwork({ title, className = "" }: { title: string; class
           <rect x="64" y="244" width="188" height="10" rx="5" fill="#ffffff" fillOpacity="0.08" />
           <rect x="64" y="244" width="52" height="10" rx="5" fill="#34d399" />
           {/* Right branch cards */}
-          <rect x="296" y="60" width="144" height="62" rx="16" fill="#1f2330" stroke="#34d399" strokeOpacity="0.4" />
-          <text x="314" y="86" fill="#f8fafc" fontSize="13" fontWeight="600" fontFamily="system-ui, sans-serif">Causeway Bay</text>
-          <text x="314" y="106" fill="#34d399" fontSize="12" fontWeight="600" fontFamily="system-ui, sans-serif">12 min wait</text>
+          <g className="svg-float">
+            <rect x="296" y="60" width="144" height="62" rx="16" fill="#1f2330" stroke="#34d399" strokeOpacity="0.45" />
+            <text x="314" y="86" fill="#f8fafc" fontSize="13" fontWeight="600" fontFamily="system-ui, sans-serif">Causeway Bay</text>
+            <text x="314" y="106" fill="#34d399" fontSize="12" fontWeight="600" fontFamily="system-ui, sans-serif">12 min wait</text>
+          </g>
 
           <rect x="296" y="136" width="144" height="62" rx="16" fill="#1b1e29" stroke="#ffffff" strokeOpacity="0.09" />
           <text x="314" y="162" fill="#e2e8f0" fontSize="13" fontWeight="600" fontFamily="system-ui, sans-serif">Tsim Sha Tsui</text>
@@ -79,30 +81,41 @@ export function ProjectArtwork({ title, className = "" }: { title: string; class
           <polygon points="333,200 388,170 388,98 333,128" fill="#24384e" />
           <polygon points="295,108 350,78 388,98 333,128" fill="#385270" />
 
-          {/* Glowing shaded walking route */}
-          <path
-            d="M 76 254 L 154 212 L 228 242 L 296 204 L 386 156"
-            stroke="url(#route-grad)"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          {/* Glowing shaded walking route with animated flow */}
           <path
             d="M 76 254 L 154 212 L 228 242 L 296 204 L 386 156"
             stroke="#5eead4"
             strokeWidth="14"
-            strokeOpacity="0.18"
+            strokeOpacity="0.14"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+          <path
+            d="M 76 254 L 154 212 L 228 242 L 296 204 L 386 156"
+            stroke="url(#route-grad)"
+            strokeWidth="5"
+            strokeOpacity="0.45"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 76 254 L 154 212 L 228 242 L 296 204 L 386 156"
+            stroke="#99f6e4"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="svg-route-flow"
+          />
           <circle cx="76" cy="254" r="8" fill="#2dd4bf" stroke="#0f172a" strokeWidth="3" />
-          <circle cx="386" cy="156" r="8" fill="#38bdf8" stroke="#0f172a" strokeWidth="3" />
+          <circle cx="386" cy="156" r="8" fill="#38bdf8" stroke="#0f172a" strokeWidth="3" className="svg-pulse" />
           {/* Sun orb */}
+          <circle cx="408" cy="58" r="32" fill="#fbbf24" fillOpacity="0.16" className="svg-ripple" />
           <circle cx="408" cy="58" r="20" fill="#fbbf24" fillOpacity="0.88" />
-          <circle cx="408" cy="58" r="32" fill="#fbbf24" fillOpacity="0.16" />
           {/* Pill overlay */}
-          <rect x="34" y="34" width="154" height="36" rx="18" fill="#13222b" stroke="#2dd4bf" strokeOpacity="0.35" />
-          <text x="52" y="57" fill="#99f6e4" fontSize="12" fontWeight="600" fontFamily="system-ui, sans-serif">84% Shaded · AC Link</text>
+          <g className="svg-float">
+            <rect x="34" y="34" width="154" height="36" rx="18" fill="#13222b" stroke="#2dd4bf" strokeOpacity="0.35" />
+            <text x="52" y="57" fill="#99f6e4" fontSize="12" fontWeight="600" fontFamily="system-ui, sans-serif">84% Shaded · AC Link</text>
+          </g>
         </svg>
       )
 
@@ -120,6 +133,14 @@ export function ProjectArtwork({ title, className = "" }: { title: string; class
           <path d="M 36 104 H 444" stroke="#ef4444" strokeWidth="7" strokeLinecap="round" strokeOpacity="0.85" />
           <path d="M 36 160 H 250 L 312 104 H 444" stroke="#3b82f6" strokeWidth="7" strokeLinecap="round" strokeOpacity="0.85" />
           <path d="M 36 218 H 210 L 266 160 H 444" stroke="#22c55e" strokeWidth="7" strokeLinecap="round" strokeOpacity="0.8" />
+          {/* Animated live train pulse along blue line */}
+          <path
+            d="M 36 160 H 250 L 312 104 H 444"
+            stroke="#93c5fd"
+            strokeWidth="3"
+            strokeLinecap="round"
+            className="svg-route-flow"
+          />
           {/* Interchange nodes */}
           {[
             [116, 104],
@@ -129,15 +150,15 @@ export function ProjectArtwork({ title, className = "" }: { title: string; class
             [266, 160],
             [116, 218],
           ].map(([cx, cy], idx) => (
-            <g key={idx}>
-              <circle cx={cx} cy={cy} r="10" fill="#0f172a" stroke="#f8fafc" strokeWidth="3.5" />
-            </g>
+            <circle key={idx} cx={cx} cy={cy} r="10" fill="#0f172a" stroke="#f8fafc" strokeWidth="3.5" />
           ))}
           {/* Live arrival capsules */}
-          <rect x="40" y="34" width="186" height="44" rx="14" fill="#1a2033" stroke="#ffffff" strokeOpacity="0.1" />
-          <text x="58" y="61" fill="#f8fafc" fontSize="14" fontWeight="600" fontFamily="system-ui, sans-serif">Admiralty · Plat 1</text>
-          <rect x="242" y="34" width="90" height="44" rx="14" fill="#2dd4bf" fillOpacity="0.18" stroke="#2dd4bf" strokeOpacity="0.5" />
-          <text x="266" y="61" fill="#5eead4" fontSize="15" fontWeight="700" fontFamily="system-ui, sans-serif">2 min</text>
+          <g className="svg-float">
+            <rect x="40" y="34" width="186" height="44" rx="14" fill="#1a2033" stroke="#ffffff" strokeOpacity="0.1" />
+            <text x="58" y="61" fill="#f8fafc" fontSize="14" fontWeight="600" fontFamily="system-ui, sans-serif">Admiralty · Plat 1</text>
+            <rect x="242" y="34" width="90" height="44" rx="14" fill="#2dd4bf" fillOpacity="0.18" stroke="#2dd4bf" strokeOpacity="0.5" />
+            <text x="266" y="61" fill="#5eead4" fontSize="15" fontWeight="700" fontFamily="system-ui, sans-serif">2 min</text>
+          </g>
 
           <rect x="256" y="236" width="184" height="52" rx="16" fill="#1a2033" stroke="#ffffff" strokeOpacity="0.1" />
           <text x="274" y="259" fill="#94a3b8" fontSize="11" fontWeight="500" fontFamily="system-ui, sans-serif">NEXT LIGHT RAIL</text>
@@ -164,19 +185,18 @@ export function ProjectArtwork({ title, className = "" }: { title: string; class
             </linearGradient>
           </defs>
           <rect width="480" height="320" rx="20" fill="url(#therma-bg)" />
-          {/* Horizontal grid guides */}
           <line x1="42" y1="120" x2="438" y2="120" stroke="#ffffff" strokeOpacity="0.06" />
           <line x1="42" y1="175" x2="438" y2="175" stroke="#ffffff" strokeOpacity="0.06" />
           <line x1="42" y1="230" x2="438" y2="230" stroke="#ffffff" strokeOpacity="0.06" />
-          {/* Area fill & thermal curve */}
           <path d="M 42 248 C 140 242, 220 205, 310 154 C 365 124, 405 104, 438 96 L 438 272 L 42 272 Z" fill="url(#therma-fill)" />
           <path d="M 42 248 C 140 242, 220 205, 310 154 C 365 124, 405 104, 438 96" stroke="url(#therma-curve)" strokeWidth="5" strokeLinecap="round" />
-          <circle cx="310" cy="154" r="9" fill="#fbbf24" stroke="#18181b" strokeWidth="3.5" />
-          {/* Top callout cards */}
-          <rect x="42" y="34" width="160" height="68" rx="16" fill="#1a1c24" stroke="#ffffff" strokeOpacity="0.1" />
-          <text x="60" y="58" fill="#94a3b8" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">ADJUSTED THRESHOLD</text>
-          <text x="60" y="86" fill="#f8fafc" fontSize="24" fontWeight="700" fontFamily="system-ui, sans-serif">4:38 /km</text>
-
+          <circle cx="310" cy="154" r="16" fill="#fbbf24" fillOpacity="0.2" className="svg-ripple" />
+          <circle cx="310" cy="154" r="8" fill="#fbbf24" stroke="#18181b" strokeWidth="3" />
+          <g className="svg-float">
+            <rect x="42" y="34" width="160" height="68" rx="16" fill="#1a1c24" stroke="#ffffff" strokeOpacity="0.1" />
+            <text x="60" y="58" fill="#94a3b8" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">ADJUSTED THRESHOLD</text>
+            <text x="60" y="86" fill="#f8fafc" fontSize="24" fontWeight="700" fontFamily="system-ui, sans-serif">4:38 /km</text>
+          </g>
           <rect x="292" y="34" width="146" height="44" rx="14" fill="#f97316" fillOpacity="0.18" stroke="#f97316" strokeOpacity="0.4" />
           <text x="312" y="61" fill="#fdba74" fontSize="13" fontWeight="600" fontFamily="system-ui, sans-serif">31°C · 84% RH</text>
         </svg>
@@ -192,7 +212,6 @@ export function ProjectArtwork({ title, className = "" }: { title: string; class
             </linearGradient>
           </defs>
           <rect width="480" height="320" rx="20" fill="url(#park-bg)" />
-          {/* Architectural parking bays */}
           {[0, 1, 2, 3].map((col) => {
             const x = 48 + col * 98
             const openTop = col !== 1
@@ -210,6 +229,7 @@ export function ProjectArtwork({ title, className = "" }: { title: string; class
                   stroke={openTop ? "#34d399" : "#ffffff"}
                   strokeOpacity={openTop ? 0.45 : 0.08}
                 />
+                {openTop && <circle cx={x + 66} cy="68" r="4" fill="#34d399" className="svg-pulse" />}
                 <text
                   x={x + 22}
                   y="106"
@@ -257,16 +277,15 @@ export function ProjectArtwork({ title, className = "" }: { title: string; class
             </linearGradient>
           </defs>
           <rect width="480" height="320" rx="20" fill="url(#pdf-bg)" />
-          {/* Layered document pages */}
           <rect x="108" y="66" width="160" height="206" rx="16" fill="#231f36" stroke="#a78bfa" strokeOpacity="0.25" transform="rotate(-6 108 66)" />
-          <rect x="172" y="48" width="176" height="224" rx="16" fill="#1a1d2a" stroke="#ffffff" strokeOpacity="0.16" />
-          <rect x="200" y="84" width="120" height="10" rx="5" fill="#c4b5fd" fillOpacity="0.8" />
-          <rect x="200" y="108" width="94" height="8" rx="4" fill="#ffffff" fillOpacity="0.18" />
-          <rect x="200" y="126" width="112" height="8" rx="4" fill="#ffffff" fillOpacity="0.14" />
-          <rect x="200" y="144" width="76" height="8" rx="4" fill="#ffffff" fillOpacity="0.14" />
-          {/* Signature stroke */}
-          <path d="M 204 218 C 224 192, 238 232, 260 206 C 276 190, 294 220, 314 204" stroke="#2dd4bf" strokeWidth="3.5" strokeLinecap="round" />
-          {/* Local badge */}
+          <g className="svg-float">
+            <rect x="172" y="48" width="176" height="224" rx="16" fill="#1a1d2a" stroke="#ffffff" strokeOpacity="0.16" />
+            <rect x="200" y="84" width="120" height="10" rx="5" fill="#c4b5fd" fillOpacity="0.8" />
+            <rect x="200" y="108" width="94" height="8" rx="4" fill="#ffffff" fillOpacity="0.18" />
+            <rect x="200" y="126" width="112" height="8" rx="4" fill="#ffffff" fillOpacity="0.14" />
+            <rect x="200" y="144" width="76" height="8" rx="4" fill="#ffffff" fillOpacity="0.14" />
+            <path d="M 204 218 C 224 192, 238 232, 260 206 C 276 190, 294 220, 314 204" stroke="#2dd4bf" strokeWidth="3.5" strokeLinecap="round" />
+          </g>
           <rect x="304" y="232" width="136" height="40" rx="12" fill="#16282b" stroke="#2dd4bf" strokeOpacity="0.45" />
           <text x="322" y="257" fill="#5eead4" fontSize="12" fontWeight="600" fontFamily="system-ui, sans-serif">100% Local-First</text>
         </svg>
@@ -282,16 +301,15 @@ export function ProjectArtwork({ title, className = "" }: { title: string; class
             </linearGradient>
           </defs>
           <rect width="480" height="320" rx="20" fill="url(#coffee-bg)" />
-          {/* Concentric pour bloom rings */}
-          <circle cx="240" cy="160" r="108" stroke="#f59e0b" strokeOpacity="0.15" strokeWidth="1.5" />
-          <circle cx="240" cy="160" r="78" stroke="#f59e0b" strokeOpacity="0.28" strokeWidth="2" />
+          <circle cx="240" cy="160" r="108" stroke="#f59e0b" strokeOpacity="0.18" strokeWidth="1.5" className="svg-ripple" />
+          <circle cx="240" cy="160" r="78" stroke="#f59e0b" strokeOpacity="0.3" strokeWidth="2" className="svg-ripple" style={{ animationDelay: "0.7s" }} />
           <circle cx="240" cy="160" r="48" fill="#d97706" fillOpacity="0.18" stroke="#fbbf24" strokeOpacity="0.55" strokeWidth="2" />
-          <circle cx="240" cy="160" r="16" fill="#fbbf24" fillOpacity="0.85" />
-          {/* Brewing readout pills */}
-          <rect x="40" y="42" width="128" height="58" rx="16" fill="#1c1917" stroke="#ffffff" strokeOpacity="0.1" />
-          <text x="58" y="64" fill="#a8a29e" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">BLOOM</text>
-          <text x="58" y="86" fill="#fef3c7" fontSize="18" fontWeight="700" fontFamily="system-ui, sans-serif">0:45 · 45g</text>
-
+          <circle cx="240" cy="160" r="16" fill="#fbbf24" fillOpacity="0.88" className="svg-pulse" />
+          <g className="svg-float">
+            <rect x="40" y="42" width="128" height="58" rx="16" fill="#1c1917" stroke="#ffffff" strokeOpacity="0.1" />
+            <text x="58" y="64" fill="#a8a29e" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">BLOOM</text>
+            <text x="58" y="86" fill="#fef3c7" fontSize="18" fontWeight="700" fontFamily="system-ui, sans-serif">0:45 · 45g</text>
+          </g>
           <rect x="312" y="220" width="128" height="58" rx="16" fill="#1c1917" stroke="#f59e0b" strokeOpacity="0.35" />
           <text x="330" y="242" fill="#a8a29e" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">RATIO</text>
           <text x="330" y="264" fill="#fcd34d" fontSize="18" fontWeight="700" fontFamily="system-ui, sans-serif">1 : 16 · 93°C</text>
@@ -313,15 +331,15 @@ export function ProjectArtwork({ title, className = "" }: { title: string; class
             </linearGradient>
           </defs>
           <rect width="480" height="320" rx="20" fill="url(#quant-bg)" />
-          {/* Monte Carlo fan cone */}
           <path d="M 48 232 C 160 218, 290 156, 434 62 L 434 218 C 300 226, 170 236, 48 232 Z" fill="url(#quant-fan)" />
           <path d="M 48 232 C 160 212, 290 164, 434 94" stroke="#2dd4bf" strokeWidth="4" strokeLinecap="round" />
-          <path d="M 48 232 C 170 220, 290 186, 434 148" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="6 6" strokeLinecap="round" />
+          <path d="M 48 232 C 170 220, 290 186, 434 148" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" className="svg-route-flow" />
           <path d="M 48 232 C 180 228, 300 214, 434 198" stroke="#94a3b8" strokeWidth="2" strokeOpacity="0.5" strokeLinecap="round" />
-          {/* Metrics */}
-          <rect x="44" y="38" width="152" height="64" rx="16" fill="#17202b" stroke="#ffffff" strokeOpacity="0.1" />
-          <text x="62" y="61" fill="#94a3b8" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">SHARPE RATIO</text>
-          <text x="62" y="87" fill="#5eead4" fontSize="24" fontWeight="700" fontFamily="system-ui, sans-serif">1.84</text>
+          <g className="svg-float">
+            <rect x="44" y="38" width="152" height="64" rx="16" fill="#17202b" stroke="#ffffff" strokeOpacity="0.1" />
+            <text x="62" y="61" fill="#94a3b8" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">SHARPE RATIO</text>
+            <text x="62" y="87" fill="#5eead4" fontSize="24" fontWeight="700" fontFamily="system-ui, sans-serif">1.84</text>
+          </g>
         </svg>
       )
   }

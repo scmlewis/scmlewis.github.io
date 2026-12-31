@@ -4,12 +4,12 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.985 0.002 255);
+  --background: oklch(0.985 0.005 75);
   --foreground: oklch(0.17 0.014 255);
 
-  --card: oklch(0.97 0.003 255);
+  --card: oklch(0.968 0.006 75);
   --card-foreground: oklch(0.17 0.014 255);
-  --popover: oklch(0.985 0.002 255);
+  --popover: oklch(0.985 0.005 75);
   --popover-foreground: oklch(0.17 0.014 255);
 
   --primary: oklch(0.47 0.13 185);
@@ -17,10 +17,10 @@
   --primary-container: oklch(0.93 0.04 182);
   --on-primary-container: oklch(0.24 0.08 185);
 
-  --secondary: oklch(0.935 0.004 255);
+  --secondary: oklch(0.935 0.007 75);
   --secondary-foreground: oklch(0.28 0.016 255);
 
-  --muted: oklch(0.945 0.003 255);
+  --muted: oklch(0.945 0.006 75);
   --muted-foreground: oklch(0.46 0.015 255);
 
   --accent: oklch(0.92 0.025 185);
@@ -34,11 +34,12 @@
   --destructive: oklch(0.55 0.22 25);
   --destructive-foreground: oklch(0.99 0.005 25);
 
-  --border: oklch(0.89 0.005 255);
-  --input: oklch(0.91 0.005 255);
+  --border: oklch(0.89 0.008 75);
+  --input: oklch(0.91 0.008 75);
   --ring: oklch(0.47 0.13 185);
 
   --radius: 1rem;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dark {
@@ -78,6 +79,7 @@
 }
 
 @theme inline {
+  --font-serif: var(--font-serif), "Instrument Serif", Georgia, serif;
   --font-sans: var(--font-sans), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --color-background: var(--background);
@@ -131,18 +133,223 @@
   a {
     text-underline-offset: 0.22em;
   }
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
-    *,
-    *::before,
-    *::after {
-      animation-iteration-count: 1 !important;
-      transition-property: color, background-color, border-color, opacity !important;
-    }
+/* Carousel auto-advance progress bar */
+@keyframes carousel-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 
+.animate-carousel-progress {
+  animation: carousel-progress 6000ms linear forwards;
+  transform-origin: left;
+}
+
+/* Directional editorial slide entrances */
+@keyframes slide-artwork-next {
+  from {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0) scale(1.03);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes slide-artwork-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0) scale(1.03);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes slide-copy-next {
+  from {
+    opacity: 0;
+    transform: translate3d(16px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes slide-copy-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-artwork-next {
+  animation: slide-artwork-next 520ms var(--ease-expo) both;
+}
+
+.animate-artwork-prev {
+  animation: slide-artwork-prev 520ms var(--ease-expo) both;
+}
+
+.animate-copy-next {
+  animation: slide-copy-next 420ms var(--ease-expo) both;
+}
+
+.animate-copy-prev {
+  animation: slide-copy-prev 420ms var(--ease-expo) both;
+}
+
+.animate-card-enter {
+  animation: card-enter 340ms var(--ease-expo) both;
+}
+
+/* Living vector artwork animations (bounded inside SVG showcase) */
+@keyframes route-flow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ripple-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.65;
+  }
+}
+
+@keyframes soft-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.svg-route-flow {
+  stroke-dasharray: 8 10;
+  animation: route-flow 1.8s linear infinite;
+}
+
+.svg-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple-breathe 3.6s ease-in-out infinite;
+}
+
+.svg-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: soft-pulse 2.2s ease-in-out infinite;
+}
+
+.svg-float {
+  animation: float-gentle 4.5s ease-in-out infinite;
+}
+
+/* Child-carried tactile hover + pointer-tracked sheen (outer hit-box stays still) */
+.card-sheen {
+  position: relative;
+}
+
+.card-sheen::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 240ms var(--ease-expo);
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklch, var(--primary) 10%, transparent),
+    transparent 65%
+  );
+}
+
+.card-sheen:hover::after {
+  opacity: 1;
+}
+
+.card-lift-child {
+  transition: transform 260ms var(--ease-expo);
+}
+
+.card-sheen:hover .card-lift-child {
+  transform: translate3d(0, -2px, 0);
+}
+
+/* Intentional reduced-motion path: preserve opacity/color transitions, remove spatial/looping motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-artwork-next,
+  .animate-artwork-prev,
+  .animate-copy-next,
+  .animate-copy-prev,
+  .animate-card-enter {
+    animation: none !important;
+  }
+
+  .svg-route-flow,
+  .svg-ripple,
+  .svg-pulse,
+  .svg-float {
+    animation: none !important;
+  }
+
+  .card-sheen:hover .card-lift-child {
+    transform: none !important;
+  }
+
+  .card-sheen::after {
+    display: none;
+  }
+}
