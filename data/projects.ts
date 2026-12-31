@@ -300,6 +300,16 @@ export const projects: Project[] = [
 
   // AI & Machine Learning
   {
+    title: "Telco CX & Churn Simulator",
+    category: "AI & Machine Learning",
+    description:
+      "Enterprise telecom voluntary churn prediction, VoC KDA/Kano driver analytics, SHAP explainability, and prescriptive CX ROI action engine.",
+    technologies: ["Python", "Streamlit", "XGBoost", "SHAP", "Plotly", "Machine Learning"],
+    github: "https://github.com/scmlewis/telco-cx-churn-simulator",
+    featured: false,
+    sortOrder: 27,
+  },
+  {
     title: "PulseLens",
     category: "AI & Machine Learning",
     description:
