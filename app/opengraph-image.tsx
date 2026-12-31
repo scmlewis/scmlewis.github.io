@@ -19,7 +19,7 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          background: "linear-gradient(135deg, #0b0e14 0%, #111824 60%, #0d1d24 100%)",
+          background: "#0b0e14",
           color: "#f1f5f9",
           fontFamily: "sans-serif",
           position: "relative",

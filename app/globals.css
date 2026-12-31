@@ -4,12 +4,12 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.985 0.005 75);
+  --background: oklch(0.985 0.002 255);
   --foreground: oklch(0.17 0.014 255);
 
-  --card: oklch(0.968 0.006 75);
+  --card: oklch(0.97 0.003 255);
   --card-foreground: oklch(0.17 0.014 255);
-  --popover: oklch(0.985 0.005 75);
+  --popover: oklch(0.985 0.002 255);
   --popover-foreground: oklch(0.17 0.014 255);
 
   --primary: oklch(0.47 0.13 185);
@@ -17,10 +17,10 @@
   --primary-container: oklch(0.93 0.04 182);
   --on-primary-container: oklch(0.24 0.08 185);
 
-  --secondary: oklch(0.935 0.007 75);
+  --secondary: oklch(0.935 0.004 255);
   --secondary-foreground: oklch(0.28 0.016 255);
 
-  --muted: oklch(0.945 0.006 75);
+  --muted: oklch(0.945 0.003 255);
   --muted-foreground: oklch(0.46 0.015 255);
 
   --accent: oklch(0.92 0.025 185);
@@ -34,8 +34,8 @@
   --destructive: oklch(0.55 0.22 25);
   --destructive-foreground: oklch(0.99 0.005 25);
 
-  --border: oklch(0.89 0.008 75);
-  --input: oklch(0.91 0.008 75);
+  --border: oklch(0.89 0.005 255);
+  --input: oklch(0.91 0.005 255);
   --ring: oklch(0.47 0.13 185);
 
   --radius: 1rem;
@@ -78,7 +78,6 @@
 }
 
 @theme inline {
-  --font-serif: var(--font-serif), "Instrument Serif", Georgia, serif;
   --font-sans: var(--font-sans), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --color-background: var(--background);
@@ -147,16 +146,3 @@
   }
 }
 
-@keyframes carousel-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.animate-carousel-progress {
-  animation: carousel-progress 6000ms linear forwards;
-  transform-origin: left;
-}

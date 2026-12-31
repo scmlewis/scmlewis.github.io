@@ -3,15 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { InputGroup, InputGroupInput, InputGroupAddon } from "@/components/ui/input-group"
-import {
-  Github,
-  ArrowUpRight,
-  Search,
-  X,
-  Compass,
-  Sparkles,
-  LineChart,
-} from "lucide-react"
+import { Github, ArrowUpRight, Search, X } from "lucide-react"
 import { PROJECT_CATEGORIES, type Project, type ProjectCategory } from "@/data/projects"
 
 const categoryShortLabels: Record<ProjectCategory, string> = {
@@ -21,40 +13,25 @@ const categoryShortLabels: Record<ProjectCategory, string> = {
   "Data Analytics, Predictive Analytics & ML Models": "Data Archive",
 }
 
-const categoryAccentDot: Record<ProjectCategory, string> = {
-  "Hong Kong Civic Tech & Open Data": "bg-emerald-400",
-  "Web Applications & Tools": "bg-sky-400",
-  "AI & Machine Learning": "bg-violet-400",
-  "Data Analytics, Predictive Analytics & ML Models": "bg-amber-400",
-}
-
 const disciplineCards: {
   title: string
   subtitle: string
   category: ProjectCategory
-  gradient: string
-  icon: React.ComponentType<{ className?: string }>
 }[] = [
   {
     title: "Hong Kong Civic Tech",
     subtitle: "Live transit, hospital queues, shade routing, parking & night running.",
     category: "Hong Kong Civic Tech & Open Data",
-    gradient: "from-emerald-500/18 via-teal-500/8 to-transparent",
-    icon: Compass,
   },
   {
     title: "Local-First Web Apps",
     subtitle: "Private, offline-capable tools for running, coffee, travel & PDFs.",
     category: "Web Applications & Tools",
-    gradient: "from-sky-500/18 via-cyan-500/8 to-transparent",
-    icon: Sparkles,
   },
   {
     title: "AI & Data Science",
     subtitle: "Zero-shot NLP, semantic search, predictive modeling & quant analytics.",
     category: "AI & Machine Learning",
-    gradient: "from-amber-500/18 via-orange-500/8 to-transparent",
-    icon: LineChart,
   },
 ]
 
@@ -131,40 +108,26 @@ export function Projects({ projects }: { projects: Project[] }) {
         {/* Curated Discipline Triptych */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {disciplineCards.map((card) => {
-            const Icon = card.icon
             const isSelected = activeCategory === card.category
             return (
               <button
                 key={card.title}
                 type="button"
                 onClick={() => jumpToCategory(card.category)}
-                className={`group relative overflow-hidden rounded-2xl border p-6 text-left transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                  isSelected
-                    ? "border-primary/50 bg-card"
-                    : "border-border bg-card hover:border-foreground/20"
+                aria-pressed={isSelected}
+                className={`group flex flex-col justify-between gap-6 rounded-xl border bg-card p-6 text-left transition-colors active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  isSelected ? "border-primary" : "border-border hover:border-foreground/25"
                 }`}
               >
-                <div
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${card.gradient} opacity-80 transition-opacity group-hover:opacity-100`}
-                />
-                <div className="relative flex flex-col justify-between gap-6 h-full">
-                  <div className="flex items-center justify-between">
-                    <span className="grid size-10 place-items-center rounded-xl bg-background/70 text-foreground border border-border/70">
-                      <Icon className="size-4.5" aria-hidden="true" />
-                    </span>
-                    <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                      {categoryCounts[card.category]} apps
-                    </span>
-                  </div>
-                  <div className="space-y-1.5">
-                    <h2 className="text-lg font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors">
-                      {card.title}
-                    </h2>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      {card.subtitle}
-                    </p>
-                  </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground">{categoryShortLabels[card.category]}</span>
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                    {categoryCounts[card.category]} apps
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <h2 className="text-lg font-semibold tracking-tight text-foreground">{card.title}</h2>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{card.subtitle}</p>
                 </div>
               </button>
             )
@@ -175,10 +138,7 @@ export function Projects({ projects }: { projects: Project[] }) {
         <div ref={catalogRef} className="space-y-6 scroll-mt-24">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <h2 className="text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
-              Everything I&apos;ve{" "}
-              <span className="font-serif italic font-normal text-primary tracking-normal">
-                shipped.
-              </span>
+              Everything I&apos;ve shipped.
             </h2>
             <p className="text-sm text-muted-foreground tabular-nums">
               Showing {filteredProjects.length} of {projects.length} projects
@@ -311,15 +271,11 @@ export function Projects({ projects }: { projects: Project[] }) {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 space-y-1">
                           <div className="flex items-center gap-2">
-                            <span
-                              className={`size-2 shrink-0 rounded-full ${categoryAccentDot[project.category]}`}
-                              aria-hidden="true"
-                            />
                             <span className="text-xs text-muted-foreground">
                               {categoryShortLabels[project.category]}
                             </span>
                           </div>
-                          <h3 className="text-base font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors">
+                          <h3 className="text-base font-semibold tracking-tight text-foreground">
                             {project.title}
                           </h3>
                         </div>
