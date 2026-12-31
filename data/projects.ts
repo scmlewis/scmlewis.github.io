@@ -155,17 +155,6 @@ export const projects: Project[] = [
     sortOrder: 12,
   },
   {
-    title: "Interactive CV",
-    category: "Web Applications & Tools",
-    description:
-      "Interactive web-based CV and career timeline built with TypeScript, React, and Vite.",
-    technologies: ["TypeScript", "React", "Vite"],
-    github: "https://github.com/scmlewis/CV",
-    live: "https://scmlewis.github.io/CV/",
-    featured: false,
-    sortOrder: 13,
-  },
-  {
     title: "SkyScout Flight Deals",
     category: "Web Applications & Tools",
     description:
