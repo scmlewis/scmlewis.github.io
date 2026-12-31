@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
-import { Menu, X, Sun, Moon, Github } from "lucide-react"
+import { Menu, X, Sun, Moon, Github, Search } from "lucide-react"
 
 const navLinks = [
   { href: "#projects", label: "Work" },
@@ -151,6 +151,18 @@ export function Navigation() {
 
           {/* Right actions */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+              aria-label="Quick search projects"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card/85 px-3.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-all duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Search className="size-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Search</span>
+              <kbd className="hidden sm:inline-flex items-center rounded bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                ⌘K
+              </kbd>
+            </button>
             <a
               href="https://github.com/scmlewis"
               target="_blank"

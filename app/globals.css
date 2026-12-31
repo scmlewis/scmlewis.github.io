@@ -230,6 +230,49 @@
   animation: card-enter 340ms var(--ease-expo) both;
 }
 
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-backdrop-in {
+  animation: backdrop-in 200ms ease-out both;
+}
+
+.animate-drawer-in {
+  animation: drawer-in 320ms var(--ease-expo) both;
+}
+
+.animate-palette-in {
+  animation: palette-in 220ms var(--ease-expo) both;
+}
+
 /* Living vector artwork animations (bounded inside SVG showcase) */
 @keyframes route-flow {
   from {

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { InputGroup, InputGroupInput, InputGroupAddon } from "@/components/ui/input-group"
+import { ProjectDrawer } from "@/components/project-drawer"
+import { CommandPalette } from "@/components/command-palette"
 import {
   Github,
   ArrowUpRight,
@@ -11,8 +13,14 @@ import {
   Compass,
   Sparkles,
   LineChart,
+  LayoutGrid,
+  List,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react"
 import { PROJECT_CATEGORIES, type Project, type ProjectCategory } from "@/data/projects"
+
+const INITIAL_VISIBLE_COUNT = 8
 
 const categoryShortLabels: Record<ProjectCategory, string> = {
   "Hong Kong Civic Tech & Open Data": "HK Civic Tech",
@@ -28,36 +36,6 @@ const categoryAccentDot: Record<ProjectCategory, string> = {
   "Data Analytics, Predictive Analytics & ML Models": "bg-amber-400",
 }
 
-const disciplineCards: {
-  title: string
-  subtitle: string
-  category: ProjectCategory
-  gradient: string
-  icon: React.ComponentType<{ className?: string }>
-}[] = [
-  {
-    title: "Hong Kong Civic Tech",
-    subtitle: "Live transit, hospital queues, shade routing, parking & night running.",
-    category: "Hong Kong Civic Tech & Open Data",
-    gradient: "from-emerald-500/18 via-teal-500/8 to-transparent",
-    icon: Compass,
-  },
-  {
-    title: "Local-First Web Apps",
-    subtitle: "Private, offline-capable tools for running, coffee, travel & PDFs.",
-    category: "Web Applications & Tools",
-    gradient: "from-sky-500/18 via-cyan-500/8 to-transparent",
-    icon: Sparkles,
-  },
-  {
-    title: "AI & Data Science",
-    subtitle: "Zero-shot NLP, semantic search, predictive modeling & quant analytics.",
-    category: "AI & Machine Learning",
-    gradient: "from-amber-500/18 via-orange-500/8 to-transparent",
-    icon: LineChart,
-  },
-]
-
 function updateCardSheen(e: React.MouseEvent<HTMLElement>) {
   const rect = e.currentTarget.getBoundingClientRect()
   e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`)
@@ -68,35 +46,22 @@ export function Projects({ projects }: { projects: Project[] }) {
   const [searchQuery, setSearchQuery] = useState("")
   const [activeCategory, setActiveCategory] = useState<ProjectCategory | "ALL">("ALL")
   const [activeTech, setActiveTech] = useState<string | null>(null)
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
+  const [showAll, setShowAll] = useState(false)
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const [tabPill, setTabPill] = useState<{ left: number; top: number; width: number; height: number }>({
     left: 0,
     top: 0,
     width: 0,
     height: 0,
   })
-  const searchInputRef = useRef<HTMLInputElement>(null)
+
   const catalogRef = useRef<HTMLDivElement>(null)
   const tabListRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
 
   const popularTech = ["TypeScript", "React", "PWA", "Python", "Streamlit", "Next.js"]
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.key === "/" &&
-        document.activeElement?.tagName !== "INPUT" &&
-        document.activeElement?.tagName !== "TEXTAREA"
-      ) {
-        e.preventDefault()
-        searchInputRef.current?.focus()
-      }
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [])
-
-  // Measure and glide the active category pill smoothly
   useEffect(() => {
     const measure = () => {
       const btn = tabRefs.current[activeCategory]
@@ -122,6 +87,14 @@ export function Projects({ projects }: { projects: Project[] }) {
     return counts
   }, [projects])
 
+  const hkSpotlights = useMemo(
+    () =>
+      projects.filter((p) =>
+        ["Sushiro HK Live", "ShadeWalk HK", "HK.ETA", "ParkingHK"].includes(p.title),
+      ),
+    [projects],
+  )
+
   const query = searchQuery.trim().toLowerCase()
   const isFiltering = query.length > 0 || activeTech !== null || activeCategory !== "ALL"
 
@@ -140,6 +113,11 @@ export function Projects({ projects }: { projects: Project[] }) {
     })
   }, [projects, activeCategory, query, activeTech])
 
+  const shouldTruncate = !isFiltering && !showAll && filteredProjects.length > INITIAL_VISIBLE_COUNT
+  const visibleProjects = shouldTruncate
+    ? filteredProjects.slice(0, INITIAL_VISIBLE_COUNT)
+    : filteredProjects
+
   const clearFilters = () => {
     setSearchQuery("")
     setActiveCategory("ALL")
@@ -157,133 +135,258 @@ export function Projects({ projects }: { projects: Project[] }) {
       ? "catalog-tab-all"
       : `catalog-tab-${PROJECT_CATEGORIES.indexOf(activeCategory)}`
 
-  const filterKey = `${activeCategory}-${activeTech ?? "none"}`
+  const filterKey = `${activeCategory}-${activeTech ?? "none"}-${viewMode}`
 
   return (
     <section id="projects" className="px-4 py-12 md:py-16">
       <div className="container mx-auto max-w-6xl space-y-14">
-        {/* Curated Discipline Triptych with pointer-tracked sheen & child-carried lift */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {disciplineCards.map((card) => {
-            const Icon = card.icon
-            const isSelected = activeCategory === card.category
-            return (
-              <button
-                key={card.title}
-                type="button"
-                onClick={() => jumpToCategory(card.category)}
-                onMouseMove={updateCardSheen}
-                className={`card-sheen group relative overflow-hidden rounded-2xl border p-6 text-left transition-colors duration-250 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                  isSelected
-                    ? "border-primary/55 bg-card"
-                    : "border-border bg-card hover:border-foreground/20"
-                }`}
-              >
-                <div
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${card.gradient} opacity-75 transition-opacity duration-300 group-hover:opacity-100`}
-                />
-                <div className="card-lift-child relative flex flex-col justify-between gap-6 h-full">
-                  <div className="flex items-center justify-between">
-                    <span className="grid size-10 place-items-center rounded-xl bg-background/75 text-foreground border border-border/70 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105">
-                      <Icon className="size-4.5" aria-hidden="true" />
-                    </span>
-                    <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                      {categoryCounts[card.category]} apps
-                    </span>
-                  </div>
-                  <div className="space-y-1.5">
-                    <h2 className="text-lg font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors duration-200">
-                      {card.title}
-                    </h2>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      {card.subtitle}
-                    </p>
-                  </div>
+        {/* Asymmetric Visual Bento Section */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          {/* Wide Left Feature: Hong Kong Civic Tech */}
+          <div
+            onMouseMove={updateCardSheen}
+            className="card-sheen group relative overflow-hidden rounded-[1.5rem] border border-border bg-card p-6 sm:p-7 lg:col-span-7 flex flex-col justify-between gap-6 hover:border-emerald-500/40 transition-colors"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/15 via-teal-500/6 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+            />
+            <div className="relative space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-400">
+                  <Compass className="size-3.5" aria-hidden="true" />
+                  Hong Kong Civic Tech
+                </span>
+                <button
+                  type="button"
+                  onClick={() => jumpToCategory("Hong Kong Civic Tech & Open Data")}
+                  className="font-mono text-xs text-muted-foreground hover:text-primary transition-colors tabular-nums"
+                >
+                  View all {categoryCounts["Hong Kong Civic Tech & Open Data"]} →
+                </button>
+              </div>
+
+              <div className="space-y-2 max-w-lg">
+                <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                  Built for the{" "}
+                  <span className="font-serif italic font-normal text-primary tracking-normal">
+                    pace
+                  </span>{" "}
+                  of Hong Kong.
+                </h2>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Live transit arrivals, public hospital A&amp;E waits, 3D building shade routing, real-time
+                  carparks, and lamp-post night running — turning open feeds into instant street-level decisions.
+                </p>
+              </div>
+            </div>
+
+            {/* Interactive quick-inspect pills */}
+            <div className="relative flex flex-wrap gap-2 pt-2">
+              {hkSpotlights.map((app) => (
+                <button
+                  key={app.title}
+                  type="button"
+                  onClick={() => setSelectedProject(app)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/75 px-3.5 py-1.5 text-xs font-medium text-foreground hover:border-primary/50 hover:text-primary transition-all active:scale-[0.97]"
+                >
+                  <span>{app.title}</span>
+                  <ArrowUpRight className="size-3 opacity-70" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Stacked Pair */}
+          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+            <button
+              type="button"
+              onClick={() => jumpToCategory("Web Applications & Tools")}
+              onMouseMove={updateCardSheen}
+              className="card-sheen group relative overflow-hidden rounded-[1.5rem] border border-border bg-card p-6 text-left transition-colors hover:border-sky-500/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-sky-500/15 via-cyan-500/6 to-transparent opacity-75 transition-opacity group-hover:opacity-100"
+              />
+              <div className="card-lift-child relative flex flex-col justify-between gap-4 h-full">
+                <div className="flex items-center justify-between">
+                  <span className="grid size-9 place-items-center rounded-xl bg-background/75 text-sky-400 border border-border/70">
+                    <Sparkles className="size-4" aria-hidden="true" />
+                  </span>
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                    {categoryCounts["Web Applications & Tools"]} apps
+                  </span>
                 </div>
-              </button>
-            )
-          })}
+                <div className="space-y-1">
+                  <h3 className="text-base font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors">
+                    Local-First Web Apps
+                  </h3>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Privacy-first utilities for running pace, coffee brewing, PDFs, travel expenses &amp; habits.
+                  </p>
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => jumpToCategory("AI & Machine Learning")}
+              onMouseMove={updateCardSheen}
+              className="card-sheen group relative overflow-hidden rounded-[1.5rem] border border-border bg-card p-6 text-left transition-colors hover:border-amber-500/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/15 via-orange-500/6 to-transparent opacity-75 transition-opacity group-hover:opacity-100"
+              />
+              <div className="card-lift-child relative flex flex-col justify-between gap-4 h-full">
+                <div className="flex items-center justify-between">
+                  <span className="grid size-9 place-items-center rounded-xl bg-background/75 text-amber-400 border border-border/70">
+                    <LineChart className="size-4" aria-hidden="true" />
+                  </span>
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                    {categoryCounts["AI & Machine Learning"] +
+                      categoryCounts["Data Analytics, Predictive Analytics & ML Models"]}{" "}
+                    projects
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-base font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors">
+                    AI &amp; Data Science
+                  </h3>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Zero-shot NLP, semantic food search, predictive modeling &amp; quantitative analysis.
+                  </p>
+                </div>
+              </div>
+            </button>
+          </div>
         </div>
 
-        {/* Complete Project Archive */}
+        {/* Progressive Project Archive */}
         <div ref={catalogRef} className="space-y-6 scroll-mt-24">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
-              Everything I&apos;ve{" "}
-              <span className="font-serif italic font-normal text-primary tracking-normal">
-                shipped.
-              </span>
-            </h2>
+            <div className="space-y-1">
+              <h2 className="text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
+                Everything I&apos;ve{" "}
+                <span className="font-serif italic font-normal text-primary tracking-normal">
+                  shipped.
+                </span>
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Click any card to inspect details, or press{" "}
+                <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px]">
+                  ⌘K
+                </kbd>{" "}
+                to quick-jump.
+              </p>
+            </div>
             <p className="text-sm text-muted-foreground tabular-nums">
-              Showing {filteredProjects.length} of {projects.length} projects
+              Showing {visibleProjects.length} of {filteredProjects.length}
+              {isFiltering ? " matching" : " projects"}
             </p>
           </div>
 
-          {/* Filter & Search Bar with gliding segmented category pill */}
+          {/* Filter, Search & View Mode Bar */}
           <div className="rounded-2xl border border-border bg-card/80 p-4 sm:p-5 space-y-4">
-            <div
-              ref={tabListRef}
-              className="relative flex flex-wrap gap-2"
-              role="tablist"
-              aria-label="Filter projects by category"
-            >
-              {tabPill.width > 0 && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute rounded-full bg-primary transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                  style={{
-                    transform: `translate3d(${tabPill.left}px, ${tabPill.top}px, 0)`,
-                    width: `${tabPill.width}px`,
-                    height: `${tabPill.height}px`,
-                  }}
-                />
-              )}
-
-              <button
-                id="catalog-tab-all"
-                ref={(el) => {
-                  tabRefs.current["ALL"] = el
-                }}
-                type="button"
-                role="tab"
-                aria-selected={activeCategory === "ALL"}
-                aria-controls="catalog-tabpanel"
-                onClick={() => setActiveCategory("ALL")}
-                className={`relative z-10 inline-flex min-h-9 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                  activeCategory === "ALL"
-                    ? "text-primary-foreground"
-                    : "bg-secondary/70 text-muted-foreground hover:text-foreground"
-                }`}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div
+                ref={tabListRef}
+                className="relative flex flex-wrap gap-2"
+                role="tablist"
+                aria-label="Filter projects by category"
               >
-                <span>All</span>
-                <span className="font-mono text-[11px] opacity-80 tabular-nums">{categoryCounts.ALL}</span>
-              </button>
+                {tabPill.width > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute rounded-full bg-primary transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                    style={{
+                      transform: `translate3d(${tabPill.left}px, ${tabPill.top}px, 0)`,
+                      width: `${tabPill.width}px`,
+                      height: `${tabPill.height}px`,
+                    }}
+                  />
+                )}
 
-              {PROJECT_CATEGORIES.map((category, idx) => (
                 <button
-                  key={category}
-                  id={`catalog-tab-${idx}`}
+                  id="catalog-tab-all"
                   ref={(el) => {
-                    tabRefs.current[category] = el
+                    tabRefs.current["ALL"] = el
                   }}
                   type="button"
                   role="tab"
-                  aria-selected={activeCategory === category}
+                  aria-selected={activeCategory === "ALL"}
                   aria-controls="catalog-tabpanel"
-                  onClick={() => setActiveCategory(category)}
+                  onClick={() => setActiveCategory("ALL")}
                   className={`relative z-10 inline-flex min-h-9 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    activeCategory === category
+                    activeCategory === "ALL"
                       ? "text-primary-foreground"
                       : "bg-secondary/70 text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <span>{categoryShortLabels[category]}</span>
-                  <span className="font-mono text-[11px] opacity-80 tabular-nums">
-                    {categoryCounts[category]}
-                  </span>
+                  <span>All</span>
+                  <span className="font-mono text-[11px] opacity-80 tabular-nums">{categoryCounts.ALL}</span>
                 </button>
-              ))}
+
+                {PROJECT_CATEGORIES.map((category, idx) => (
+                  <button
+                    key={category}
+                    id={`catalog-tab-${idx}`}
+                    ref={(el) => {
+                      tabRefs.current[category] = el
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeCategory === category}
+                    aria-controls="catalog-tabpanel"
+                    onClick={() => setActiveCategory(category)}
+                    className={`relative z-10 inline-flex min-h-9 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      activeCategory === category
+                        ? "text-primary-foreground"
+                        : "bg-secondary/70 text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <span>{categoryShortLabels[category]}</span>
+                    <span className="font-mono text-[11px] opacity-80 tabular-nums">
+                      {categoryCounts[category]}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Grid / List View Switcher */}
+              <div
+                className="inline-flex items-center rounded-full border border-border bg-background/70 p-1"
+                role="group"
+                aria-label="Layout view"
+              >
+                <button
+                  type="button"
+                  onClick={() => setViewMode("grid")}
+                  aria-label="Grid view"
+                  aria-pressed={viewMode === "grid"}
+                  className={`inline-flex size-8 items-center justify-center rounded-full transition-colors ${
+                    viewMode === "grid"
+                      ? "bg-secondary text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <LayoutGrid className="size-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("list")}
+                  aria-label="Compact list view"
+                  aria-pressed={viewMode === "list"}
+                  className={`inline-flex size-8 items-center justify-center rounded-full transition-colors ${
+                    viewMode === "list"
+                      ? "bg-secondary text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <List className="size-3.5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -292,14 +395,13 @@ export function Projects({ projects }: { projects: Project[] }) {
                   <Search className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 </InputGroupAddon>
                 <InputGroupInput
-                  ref={searchInputRef}
-                  placeholder="Search projects or stack..."
+                  placeholder="Filter catalog..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Escape") setSearchQuery("")
                   }}
-                  aria-label="Search projects"
+                  aria-label="Filter projects"
                   className="text-sm"
                 />
                 {searchQuery && (
@@ -307,7 +409,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      aria-label="Clear search"
+                      aria-label="Clear filter"
                       className="inline-flex size-7 items-center justify-center rounded-full hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <X className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
@@ -345,7 +447,7 @@ export function Projects({ projects }: { projects: Project[] }) {
             </div>
           </div>
 
-          {/* Tabpanel results with pointer-tracked sheen & capped stagger */}
+          {/* Tabpanel results */}
           <div id="catalog-tabpanel" role="tabpanel" aria-labelledby={activeTabId}>
             {filteredProjects.length === 0 ? (
               <div className="rounded-2xl border border-border bg-card/60 py-14 text-center">
@@ -359,14 +461,15 @@ export function Projects({ projects }: { projects: Project[] }) {
                   Reset filters
                 </Button>
               </div>
-            ) : (
+            ) : viewMode === "grid" ? (
               <div key={filterKey} className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-                {filteredProjects.map((project, idx) => (
+                {visibleProjects.map((project, idx) => (
                   <article
                     key={project.title}
                     onMouseMove={updateCardSheen}
+                    onClick={() => setSelectedProject(project)}
                     style={{ animationDelay: `${Math.min(idx * 22, 160)}ms` }}
-                    className="card-sheen animate-card-enter group rounded-2xl border border-border bg-card/75 p-5 transition-colors duration-200 hover:border-primary/40 hover:bg-card"
+                    className="card-sheen animate-card-enter group cursor-pointer rounded-2xl border border-border bg-card/75 p-5 transition-colors duration-200 hover:border-primary/40 hover:bg-card"
                   >
                     <div className="card-lift-child flex flex-col justify-between gap-4 h-full">
                       <div className="space-y-2.5">
@@ -386,7 +489,10 @@ export function Projects({ projects }: { projects: Project[] }) {
                             </h3>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div
+                            className="flex items-center gap-1.5 shrink-0"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             <a
                               href={project.github}
                               target="_blank"
@@ -420,29 +526,133 @@ export function Projects({ projects }: { projects: Project[] }) {
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap gap-1.5">
-                        {project.technologies.slice(0, 4).map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-full bg-secondary/80 px-2.5 py-0.5 text-[11px] text-muted-foreground"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                        {project.technologies.length > 4 && (
-                          <span className="rounded-full bg-secondary/80 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
-                            +{project.technologies.length - 4}
-                          </span>
-                        )}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap gap-1.5">
+                          {project.technologies.slice(0, 4).map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded-full bg-secondary/80 px-2.5 py-0.5 text-[11px] text-muted-foreground"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                          {project.technologies.length > 4 && (
+                            <span className="rounded-full bg-secondary/80 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+                              +{project.technologies.length - 4}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[11px] font-medium text-muted-foreground/70 opacity-0 group-hover:opacity-100 transition-opacity">
+                          Quick view →
+                        </span>
                       </div>
                     </div>
                   </article>
                 ))}
               </div>
+            ) : (
+              /* Compact List View */
+              <div
+                key={filterKey}
+                className="overflow-hidden rounded-2xl border border-border bg-card/75 divide-y divide-border"
+              >
+                {visibleProjects.map((project, idx) => (
+                  <div
+                    key={project.title}
+                    onClick={() => setSelectedProject(project)}
+                    style={{ animationDelay: `${Math.min(idx * 15, 140)}ms` }}
+                    className="animate-card-enter group flex cursor-pointer items-center justify-between gap-4 px-4 py-3.5 hover:bg-secondary/50 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <span
+                        className={`size-2 shrink-0 rounded-full ${categoryAccentDot[project.category]}`}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline gap-2.5">
+                          <h3 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
+                            {project.title}
+                          </h3>
+                          <span className="hidden sm:inline text-xs text-muted-foreground shrink-0">
+                            {categoryShortLabels[project.category]}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground truncate mt-0.5">
+                          {project.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div
+                      className="flex items-center gap-1.5 shrink-0"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`View ${project.title} source on GitHub`}
+                        className="inline-flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground transition-colors"
+                      >
+                        <Github className="size-3.5" aria-hidden="true" />
+                      </a>
+                      {project.live && (
+                        <a
+                          href={project.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open ${project.title} live demo`}
+                          className="inline-flex h-8 items-center gap-1 rounded-full bg-primary/14 px-3 text-xs font-medium text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                        >
+                          Open
+                          <ArrowUpRight className="size-3" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Progressive Expand / Collapse Toggle */}
+            {!isFiltering && filteredProjects.length > INITIAL_VISIBLE_COUNT && (
+              <div className="mt-6 flex justify-center">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowAll((prev) => !prev)}
+                  className="rounded-full px-6 bg-card/70 hover:bg-card active:scale-[0.98] gap-2"
+                >
+                  {showAll ? (
+                    <>
+                      Show fewer projects
+                      <ChevronUp className="size-4" aria-hidden="true" />
+                    </>
+                  ) : (
+                    <>
+                      Show all {filteredProjects.length} projects
+                      <ChevronDown className="size-4" aria-hidden="true" />
+                    </>
+                  )}
+                </Button>
+              </div>
             )}
           </div>
         </div>
       </div>
+
+      {/* Quick-Inspect Slide-Over Drawer */}
+      <ProjectDrawer
+        project={selectedProject}
+        projects={filteredProjects}
+        onClose={() => setSelectedProject(null)}
+        onSelectProject={(p) => setSelectedProject(p)}
+      />
+
+      {/* Spotlight Command Palette (⌘K / /) */}
+      <CommandPalette
+        projects={projects}
+        onInspectProject={(p) => setSelectedProject(p)}
+      />
     </section>
   )
 }
