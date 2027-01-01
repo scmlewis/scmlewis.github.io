@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { ProjectArtwork } from "@/components/project-visuals"
+import { ProjectVisual } from "@/components/project-visuals"
 import type { Project } from "@/data/projects"
 import {
   Github,
@@ -192,13 +192,13 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerCancel}
             >
-              {/* Visual Artwork Canvas with choreographed directional entrance */}
+              {/* Visual Artwork / Live Screenshot Canvas with choreographed directional entrance */}
               <div className="lg:col-span-7 p-4 sm:p-6 lg:p-7 bg-secondary/35 flex items-center justify-center overflow-hidden">
                 <div
                   key={`art-${activeProject.title}`}
-                  className={`relative w-full aspect-[3/2] overflow-hidden rounded-2xl ${artworkAnim}`}
+                  className={`group relative w-full aspect-[3/2] overflow-hidden rounded-2xl ${artworkAnim}`}
                 >
-                  <ProjectArtwork title={activeProject.title} />
+                  <ProjectVisual project={activeProject} />
                 </div>
               </div>
 

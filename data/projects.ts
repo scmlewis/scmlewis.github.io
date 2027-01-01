@@ -14,6 +14,7 @@ export interface Project {
   technologies: string[]
   github: string
   live?: string
+  previewImage?: string
   featured: boolean
   sortOrder: number
 }
@@ -50,6 +51,7 @@ export const projects: Project[] = [
     technologies: ["TypeScript", "React", "Vite", "Government API", "PWA"],
     github: "https://github.com/scmlewis/hk.eta",
     live: "https://scmlewis.github.io/hk.eta/",
+    previewImage: "/previews/hk-eta.png",
     featured: true,
     sortOrder: 3,
   },
@@ -61,6 +63,7 @@ export const projects: Project[] = [
     technologies: ["TypeScript", "React", "Open Data", "EV Filters", "Hong Kong"],
     github: "https://github.com/scmlewis/ParkingHK",
     live: "https://parkinghk.vercel.app",
+    previewImage: "/previews/parkinghk.png",
     featured: true,
     sortOrder: 4,
   },
@@ -94,6 +97,7 @@ export const projects: Project[] = [
     technologies: ["TypeScript", "React", "PWA", "Open Data", "Hong Kong"],
     github: "https://github.com/scmlewis/nightloop-hk-pwa",
     live: "https://scmlewis.github.io/nightloop-hk-pwa/",
+    previewImage: "/previews/nightloop-hk.png",
     featured: false,
     sortOrder: 7,
   },
@@ -118,6 +122,7 @@ export const projects: Project[] = [
     technologies: ["TypeScript", "D3.js", "Tailwind CSS", "Open-Meteo API", "PWA"],
     github: "https://github.com/scmlewis/thermapace",
     live: "https://scmlewis.github.io/thermapace/",
+    previewImage: "/previews/thermapace.png",
     featured: true,
     sortOrder: 9,
   },
@@ -129,6 +134,7 @@ export const projects: Project[] = [
     technologies: ["JavaScript", "Local-First", "Privacy", "PDF Processing"],
     github: "https://github.com/scmlewis/pdf_studio",
     live: "https://pdf-studio-local.vercel.app",
+    previewImage: "/previews/pdf-studio.png",
     featured: true,
     sortOrder: 10,
   },
@@ -151,6 +157,7 @@ export const projects: Project[] = [
     technologies: ["TypeScript", "Python", "Backtesting", "PWA", "Financial Analysis"],
     github: "https://github.com/scmlewis/portfoiliolab",
     live: "https://portfoliolab-phi.vercel.app/",
+    previewImage: "/previews/portfoliolab.png",
     featured: true,
     sortOrder: 12,
   },

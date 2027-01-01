@@ -1,6 +1,51 @@
 "use client"
 
 import React from "react"
+import type { Project } from "@/data/projects"
+
+const vectorArtworkTitles = new Set([
+  "Sushiro HK Live",
+  "ShadeWalk HK",
+  "HK.ETA",
+  "ThermaPace",
+  "ParkingHK",
+  "PDF Studio",
+  "Pour-Over Companion",
+  "PortfolioLab",
+  "Telco CX & Churn Simulator",
+])
+
+export function hasCustomVisual(project: Project): boolean {
+  return Boolean(project.previewImage) || vectorArtworkTitles.has(project.title)
+}
+
+export function ProjectVisual({
+  project,
+  className = "",
+}: {
+  project: Project
+  className?: string
+}) {
+  if (project.previewImage) {
+    return (
+      <div className={`relative w-full h-full overflow-hidden rounded-2xl bg-background ${className}`}>
+        <img
+          src={project.previewImage}
+          alt={`${project.title} live application interface`}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10"
+        />
+      </div>
+    )
+  }
+
+  return <ProjectArtwork title={project.title} className={className} />
+}
 
 export function ProjectArtwork({ title, className = "" }: { title: string; className?: string }) {
   switch (title) {
@@ -313,6 +358,48 @@ export function ProjectArtwork({ title, className = "" }: { title: string; class
           <rect x="312" y="220" width="128" height="58" rx="16" fill="#1c1917" stroke="#f59e0b" strokeOpacity="0.35" />
           <text x="330" y="242" fill="#a8a29e" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">RATIO</text>
           <text x="330" y="264" fill="#fcd34d" fontSize="18" fontWeight="700" fontFamily="system-ui, sans-serif">1 : 16 · 93°C</text>
+        </svg>
+      )
+
+    case "Telco CX & Churn Simulator":
+      return (
+        <svg viewBox="0 0 480 320" fill="none" className={`w-full h-full ${className}`} role="img" aria-label="Telco CX and Churn Simulator SHAP and ROI visual">
+          <defs>
+            <linearGradient id="churn-bg" x1="0" y1="0" x2="480" y2="320" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#141726" />
+              <stop offset="100%" stopColor="#0f1119" />
+            </linearGradient>
+            <linearGradient id="lift-fill" x1="60" y1="80" x2="60" y2="260" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#818cf8" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="#818cf8" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="480" height="320" rx="20" fill="url(#churn-bg)" />
+          {/* Left: Cumulative Gains / Lift Curve */}
+          <rect x="32" y="36" width="224" height="248" rx="18" fill="#181c2e" stroke="#ffffff" strokeOpacity="0.09" />
+          <text x="50" y="64" fill="#94a3b8" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">OOT CUMULATIVE GAINS</text>
+          <line x1="52" y1="248" x2="234" y2="96" stroke="#ffffff" strokeOpacity="0.16" strokeDasharray="4 4" />
+          <path d="M 52 248 C 86 152, 146 112, 234 96 L 234 248 Z" fill="url(#lift-fill)" />
+          <path d="M 52 248 C 86 152, 146 112, 234 96" stroke="#818cf8" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="118" cy="146" r="6" fill="#2dd4bf" stroke="#0f172a" strokeWidth="2.5" className="svg-pulse" />
+          <text x="52" y="270" fill="#a5b4fc" fontSize="12" fontWeight="600" fontFamily="system-ui, sans-serif">XGBoost + VoC Ablation</text>
+
+          {/* Right: SHAP Driver Bars */}
+          <rect x="272" y="36" width="176" height="248" rx="18" fill="#181c2e" stroke="#ffffff" strokeOpacity="0.09" />
+          <text x="290" y="64" fill="#94a3b8" fontSize="11" fontWeight="600" fontFamily="system-ui, sans-serif">TOP SHAP DRIVERS</text>
+          {[
+            { label: "Contract", w: 124, c: "#fb7185" },
+            { label: "Bill Shock", w: 98, c: "#f59e0b" },
+            { label: "OSS Outages", w: 82, c: "#f59e0b" },
+            { label: "VoC CSAT", w: 68, c: "#2dd4bf" },
+            { label: "Tenure", w: 54, c: "#38bdf8" },
+          ].map((row, i) => (
+            <g key={row.label} transform={`translate(290, ${86 + i * 38})`}>
+              <text x="0" y="10" fill="#e2e8f0" fontSize="11" fontWeight="500" fontFamily="system-ui, sans-serif">{row.label}</text>
+              <rect x="0" y="16" width="138" height="8" rx="4" fill="#ffffff" fillOpacity="0.07" />
+              <rect x="0" y="16" width={row.w} height="8" rx="4" fill={row.c} />
+            </g>
+          ))}
         </svg>
       )
 

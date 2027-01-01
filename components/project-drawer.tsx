@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 import { Button } from "@/components/ui/button"
-import { ProjectArtwork } from "@/components/project-visuals"
+import { ProjectVisual, hasCustomVisual } from "@/components/project-visuals"
 import type { Project } from "@/data/projects"
 import {
   X,
@@ -13,17 +13,6 @@ import {
   Layers,
   Globe,
 } from "lucide-react"
-
-const featuredTitles = new Set([
-  "Sushiro HK Live",
-  "ShadeWalk HK",
-  "HK.ETA",
-  "ThermaPace",
-  "ParkingHK",
-  "PDF Studio",
-  "Pour-Over Companion",
-  "PortfolioLab",
-])
 
 const categoryBannerGradient: Record<Project["category"], string> = {
   "Hong Kong Civic Tech & Open Data": "from-emerald-500/20 via-teal-500/10 to-card",
@@ -71,7 +60,7 @@ export function ProjectDrawer({
 
   if (!project) return null
 
-  const hasArtwork = featuredTitles.has(project.title)
+  const showCustomVisual = hasCustomVisual(project)
   const goPrev = () => {
     if (projects.length <= 1 || currentIndex < 0) return
     onSelectProject(projects[(currentIndex - 1 + projects.length) % projects.length])
@@ -136,9 +125,9 @@ export function ProjectDrawer({
         {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
           {/* Visual Header */}
-          {hasArtwork ? (
-            <div className="aspect-[3/2] w-full overflow-hidden rounded-2xl border border-border/70">
-              <ProjectArtwork title={project.title} />
+          {showCustomVisual ? (
+            <div className="group aspect-[3/2] w-full overflow-hidden rounded-2xl border border-border/70">
+              <ProjectVisual project={project} />
             </div>
           ) : (
             <div

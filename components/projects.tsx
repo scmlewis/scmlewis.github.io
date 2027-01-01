@@ -87,11 +87,20 @@ export function Projects({ projects }: { projects: Project[] }) {
     return counts
   }, [projects])
 
-  const hkSpotlights = useMemo(
-    () =>
-      projects.filter((p) =>
-        ["Sushiro HK Live", "ShadeWalk HK", "HK.ETA", "ParkingHK"].includes(p.title),
-      ),
+  const nightLoop = useMemo(
+    () => projects.find((p) => p.title === "NightLoop HK"),
+    [projects],
+  )
+  const parkingHk = useMemo(
+    () => projects.find((p) => p.title === "ParkingHK"),
+    [projects],
+  )
+  const thermaPace = useMemo(
+    () => projects.find((p) => p.title === "ThermaPace"),
+    [projects],
+  )
+  const pdfStudio = useMemo(
+    () => projects.find((p) => p.title === "PDF Studio"),
     [projects],
   )
 
@@ -181,17 +190,26 @@ export function Projects({ projects }: { projects: Project[] }) {
               </div>
             </div>
 
-            {/* Interactive quick-inspect pills */}
-            <div className="relative flex flex-wrap gap-2 pt-2">
-              {hkSpotlights.map((app) => (
+            {/* Live screenshot mini gallery inside Hong Kong Civic Tech Bento */}
+            <div className="relative grid grid-cols-2 gap-3 pt-1">
+              {[nightLoop, parkingHk].filter(Boolean).map((app) => (
                 <button
-                  key={app.title}
+                  key={app!.title}
                   type="button"
-                  onClick={() => setSelectedProject(app)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/75 px-3.5 py-1.5 text-xs font-medium text-foreground hover:border-primary/50 hover:text-primary transition-all active:scale-[0.97]"
+                  onClick={() => setSelectedProject(app!)}
+                  className="group/thumb relative aspect-[16/10] overflow-hidden rounded-xl border border-border/80 bg-background text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span>{app.title}</span>
-                  <ArrowUpRight className="size-3 opacity-70" aria-hidden="true" />
+                  <img
+                    src={app!.previewImage}
+                    alt={`${app!.title} live preview`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/thumb:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 py-2 flex items-center justify-between">
+                    <span className="text-xs font-medium text-white truncate">{app!.title}</span>
+                    <ArrowUpRight className="size-3.5 text-white/80 shrink-0 transition-transform group-hover/thumb:translate-x-0.5 group-hover/thumb:-translate-y-0.5" aria-hidden="true" />
+                  </div>
                 </button>
               ))}
             </div>
@@ -199,35 +217,53 @@ export function Projects({ projects }: { projects: Project[] }) {
 
           {/* Right Stacked Pair */}
           <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-            <button
-              type="button"
-              onClick={() => jumpToCategory("Web Applications & Tools")}
+            <div
               onMouseMove={updateCardSheen}
-              className="card-sheen group relative overflow-hidden rounded-[1.5rem] border border-border bg-card p-6 text-left transition-colors hover:border-sky-500/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="card-sheen group relative overflow-hidden rounded-[1.5rem] border border-border bg-card p-6 transition-colors hover:border-sky-500/40 flex flex-col justify-between gap-4"
             >
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-br from-sky-500/15 via-cyan-500/6 to-transparent opacity-75 transition-opacity group-hover:opacity-100"
               />
-              <div className="card-lift-child relative flex flex-col justify-between gap-4 h-full">
-                <div className="flex items-center justify-between">
-                  <span className="grid size-9 place-items-center rounded-xl bg-background/75 text-sky-400 border border-border/70">
+              <div className="relative flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => jumpToCategory("Web Applications & Tools")}
+                  className="inline-flex items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+                >
+                  <span className="grid size-8 place-items-center rounded-lg bg-background/75 text-sky-400 border border-border/70">
                     <Sparkles className="size-4" aria-hidden="true" />
                   </span>
-                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                    {categoryCounts["Web Applications & Tools"]} apps
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-base font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors">
+                  <h3 className="text-base font-semibold tracking-tight text-foreground hover:text-primary transition-colors">
                     Local-First Web Apps
                   </h3>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    Privacy-first utilities for running pace, coffee brewing, PDFs, travel expenses &amp; habits.
-                  </p>
-                </div>
+                </button>
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  {categoryCounts["Web Applications & Tools"]} apps
+                </span>
               </div>
-            </button>
+              <div className="relative grid grid-cols-2 gap-2.5">
+                {[thermaPace, pdfStudio].filter(Boolean).map((app) => (
+                  <button
+                    key={app!.title}
+                    type="button"
+                    onClick={() => setSelectedProject(app!)}
+                    className="group/thumb relative aspect-[16/10] overflow-hidden rounded-lg border border-border/80 bg-background text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <img
+                      src={app!.previewImage}
+                      alt={`${app!.title} live preview`}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/thumb:scale-105"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-2.5 py-1.5">
+                      <span className="text-[11px] font-medium text-white truncate block">{app!.title}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <button
               type="button"
@@ -239,9 +275,23 @@ export function Projects({ projects }: { projects: Project[] }) {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/15 via-orange-500/6 to-transparent opacity-75 transition-opacity group-hover:opacity-100"
               />
+              {/* Subtle SHAP / Cumulative Gains vector graphic */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 180 96"
+                fill="none"
+                className="pointer-events-none absolute right-3 bottom-2 w-36 opacity-55 transition-opacity group-hover:opacity-85"
+              >
+                <path d="M 10 86 C 42 36, 95 18, 168 12" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
+                <line x1="10" y1="86" x2="168" y2="12" stroke="#94a3b8" strokeOpacity="0.28" strokeDasharray="3 3" />
+                <circle cx="64" cy="36" r="4" fill="#2dd4bf" />
+                <rect x="108" y="48" width="56" height="6" rx="3" fill="#f59e0b" fillOpacity="0.55" />
+                <rect x="108" y="60" width="40" height="6" rx="3" fill="#2dd4bf" fillOpacity="0.55" />
+                <rect x="108" y="72" width="28" height="6" rx="3" fill="#818cf8" fillOpacity="0.55" />
+              </svg>
               <div className="card-lift-child relative flex flex-col justify-between gap-4 h-full">
                 <div className="flex items-center justify-between">
-                  <span className="grid size-9 place-items-center rounded-xl bg-background/75 text-amber-400 border border-border/70">
+                  <span className="grid size-8 place-items-center rounded-lg bg-background/75 text-amber-400 border border-border/70">
                     <LineChart className="size-4" aria-hidden="true" />
                   </span>
                   <span className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -250,12 +300,12 @@ export function Projects({ projects }: { projects: Project[] }) {
                     projects
                   </span>
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1 max-w-[68%]">
                   <h3 className="text-base font-semibold tracking-tight text-foreground group-hover:text-primary transition-colors">
                     AI &amp; Data Science
                   </h3>
                   <p className="text-xs leading-relaxed text-muted-foreground">
-                    Zero-shot NLP, semantic food search, predictive modeling &amp; quantitative analysis.
+                    Churn simulators, SHAP explainability, zero-shot NLP &amp; predictive models.
                   </p>
                 </div>
               </div>
