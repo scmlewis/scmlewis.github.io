@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ProjectVisual } from "@/components/project-visuals"
+import { TopoBackdrop } from "@/components/topo-backdrop"
 import type { Project } from "@/data/projects"
 import {
   Github,
@@ -117,14 +118,21 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
       ref={sectionRef}
       className="relative overflow-hidden px-4 pt-28 pb-14 md:pt-36 md:pb-20"
     >
-      {/* Dynamic ambient aura that shifts smoothly with each showcase slide */}
+      {/* Layered harbour-light wash (shifts with active slide + subtle warm amber reflection) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[560px] transition-[background] duration-700 ease-out"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[620px] transition-[background] duration-700 ease-out"
         style={{
-          background: `radial-gradient(ellipse 75% 55% at 50% 0%, ${auraColor}, transparent 72%)`,
+          background: `radial-gradient(ellipse 68% 52% at 32% 0%, ${auraColor}, transparent 72%), radial-gradient(ellipse 52% 42% at 78% 10%, rgba(245, 158, 11, 0.08), transparent 70%)`,
         }}
       />
+      {/* Hong Kong topographic contour backdrop (softly radial-masked) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[600px] overflow-hidden text-foreground opacity-[0.075] dark:opacity-[0.09] [mask-image:radial-gradient(ellipse_85%_75%_at_50%_28%,black_25%,transparent_100%)]"
+      >
+        <TopoBackdrop variant="hero" className="h-full w-full" />
+      </div>
 
       <div className="container relative mx-auto max-w-6xl space-y-12 md:space-y-14">
         {/* Editorial Hero Header */}
