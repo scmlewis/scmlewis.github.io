@@ -30,10 +30,10 @@ const categoryShortLabels: Record<ProjectCategory, string> = {
 }
 
 const categoryAccentDot: Record<ProjectCategory, string> = {
-  "Hong Kong Civic Tech & Open Data": "bg-emerald-400",
-  "Web Applications & Tools": "bg-sky-400",
-  "AI & Machine Learning": "bg-violet-400",
-  "Data Analytics, Predictive Analytics & ML Models": "bg-amber-400",
+  "Hong Kong Civic Tech & Open Data": "bg-emerald-600 dark:bg-emerald-400",
+  "Web Applications & Tools": "bg-sky-600 dark:bg-sky-400",
+  "AI & Machine Learning": "bg-violet-600 dark:bg-violet-400",
+  "Data Analytics, Predictive Analytics & ML Models": "bg-amber-600 dark:bg-amber-400",
 }
 
 function updateCardSheen(e: React.MouseEvent<HTMLElement>) {
@@ -161,15 +161,15 @@ export function Projects({ projects }: { projects: Project[] }) {
               className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/15 via-teal-500/6 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-100"
             />
             <div className="relative space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-400">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-800 dark:text-emerald-400">
                   <Compass className="size-3.5" aria-hidden="true" />
                   Hong Kong Civic Tech
                 </span>
                 <button
                   type="button"
                   onClick={() => jumpToCategory("Hong Kong Civic Tech & Open Data")}
-                  className="font-mono text-xs text-muted-foreground hover:text-primary transition-colors tabular-nums"
+                  className="inline-flex min-h-11 items-center rounded-md px-2 -mr-2 font-mono text-xs text-muted-foreground hover:text-primary transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   View all {categoryCounts["Hong Kong Civic Tech & Open Data"]} →
                 </button>
@@ -229,9 +229,9 @@ export function Projects({ projects }: { projects: Project[] }) {
                 <button
                   type="button"
                   onClick={() => jumpToCategory("Web Applications & Tools")}
-                  className="inline-flex items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+                  className="inline-flex min-h-11 items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                 >
-                  <span className="grid size-8 place-items-center rounded-lg bg-background/75 text-sky-400 border border-border/70">
+                  <span className="grid size-8 place-items-center rounded-lg bg-background/75 text-sky-700 dark:text-sky-400 border border-border/70">
                     <Sparkles className="size-4" aria-hidden="true" />
                   </span>
                   <h3 className="text-base font-semibold tracking-tight text-foreground hover:text-primary transition-colors">
@@ -291,7 +291,7 @@ export function Projects({ projects }: { projects: Project[] }) {
               </svg>
               <div className="card-lift-child relative flex flex-col justify-between gap-4 h-full">
                 <div className="flex items-center justify-between">
-                  <span className="grid size-8 place-items-center rounded-lg bg-background/75 text-amber-400 border border-border/70">
+                  <span className="grid size-8 place-items-center rounded-lg bg-background/75 text-amber-700 dark:text-amber-400 border border-border/70">
                     <LineChart className="size-4" aria-hidden="true" />
                   </span>
                   <span className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -368,7 +368,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                   aria-selected={activeCategory === "ALL"}
                   aria-controls="catalog-tabpanel"
                   onClick={() => setActiveCategory("ALL")}
-                  className={`relative z-10 inline-flex min-h-9 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`relative z-10 inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     activeCategory === "ALL"
                       ? "text-primary-foreground"
                       : "bg-secondary/70 text-muted-foreground hover:text-foreground"
@@ -390,7 +390,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                     aria-selected={activeCategory === category}
                     aria-controls="catalog-tabpanel"
                     onClick={() => setActiveCategory(category)}
-                    className={`relative z-10 inline-flex min-h-9 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    className={`relative z-10 inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       activeCategory === category
                         ? "text-primary-foreground"
                         : "bg-secondary/70 text-muted-foreground hover:text-foreground"
@@ -415,32 +415,32 @@ export function Projects({ projects }: { projects: Project[] }) {
                   onClick={() => setViewMode("grid")}
                   aria-label="Grid view"
                   aria-pressed={viewMode === "grid"}
-                  className={`inline-flex size-8 items-center justify-center rounded-full transition-colors ${
+                  className={`inline-flex size-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     viewMode === "grid"
                       ? "bg-secondary text-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <LayoutGrid className="size-3.5" aria-hidden="true" />
+                  <LayoutGrid className="size-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode("list")}
                   aria-label="Compact list view"
                   aria-pressed={viewMode === "list"}
-                  className={`inline-flex size-8 items-center justify-center rounded-full transition-colors ${
+                  className={`inline-flex size-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     viewMode === "list"
                       ? "bg-secondary text-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <List className="size-3.5" aria-hidden="true" />
+                  <List className="size-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <InputGroup className="rounded-full sm:max-w-xs bg-background/80">
+              <InputGroup className="min-h-11 rounded-full sm:max-w-xs bg-background/80">
                 <InputGroupAddon>
                   <Search className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 </InputGroupAddon>
@@ -460,7 +460,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                       type="button"
                       onClick={() => setSearchQuery("")}
                       aria-label="Clear filter"
-                      className="inline-flex size-7 items-center justify-center rounded-full hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex size-11 items-center justify-center rounded-full hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <X className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                     </button>
@@ -475,7 +475,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                     type="button"
                     aria-pressed={activeTech === tech}
                     onClick={() => setActiveTech(activeTech === tech ? null : tech)}
-                    className={`min-h-8 rounded-full px-3 py-1 text-xs font-medium transition-all duration-150 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    className={`min-h-11 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all duration-150 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       activeTech === tech
                         ? "bg-primary/20 text-primary border border-primary/50"
                         : "bg-background/70 text-muted-foreground border border-border hover:text-foreground"
@@ -488,7 +488,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="min-h-8 px-2.5 py-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
+                    className="min-h-11 px-3 py-1.5 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
                   >
                     Reset
                   </button>
@@ -519,9 +519,9 @@ export function Projects({ projects }: { projects: Project[] }) {
                     onMouseMove={updateCardSheen}
                     onClick={() => setSelectedProject(project)}
                     style={{ animationDelay: `${Math.min(idx * 22, 160)}ms` }}
-                    className="card-sheen animate-card-enter group cursor-pointer rounded-2xl border border-border bg-card/75 p-5 transition-colors duration-200 hover:border-primary/40 hover:bg-card"
+                    className="card-sheen animate-card-enter group flex cursor-pointer flex-col rounded-2xl border border-border bg-card/75 p-5 transition-colors duration-200 hover:border-primary/40 hover:bg-card"
                   >
-                    <div className="card-lift-child flex flex-col justify-between gap-4 h-full">
+                    <div className="card-lift-child flex flex-1 flex-col justify-between gap-4">
                       <div className="space-y-2.5">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 space-y-1">
@@ -549,7 +549,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                               rel="noopener noreferrer"
                               aria-label={`View ${project.title} source on GitHub`}
                               title="Source code"
-                              className="inline-flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-all duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              className="inline-flex size-11 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-all duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             >
                               <Github className="size-4" aria-hidden="true" />
                             </a>
@@ -559,7 +559,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`Open ${project.title} live demo`}
-                                className="group/open inline-flex h-9 items-center gap-1 rounded-full bg-primary/14 px-3.5 text-xs font-medium text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="group/open inline-flex h-11 items-center gap-1 rounded-full bg-primary/14 px-4 text-xs font-medium text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               >
                                 Open
                                 <ArrowUpRight
@@ -576,7 +576,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <div className="flex flex-wrap gap-1.5">
                           {project.technologies.slice(0, 4).map((tech) => (
                             <span
@@ -592,9 +592,17 @@ export function Projects({ projects }: { projects: Project[] }) {
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] font-medium text-muted-foreground/70 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setSelectedProject(project)
+                          }}
+                          aria-label={`Quick view ${project.title}`}
+                          className="inline-flex min-h-11 shrink-0 items-center rounded-full px-2.5 -mr-2.5 -my-2 text-xs font-medium text-muted-foreground hover:text-primary group-hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
                           Quick view →
-                        </span>
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -611,9 +619,17 @@ export function Projects({ projects }: { projects: Project[] }) {
                     key={project.title}
                     onClick={() => setSelectedProject(project)}
                     style={{ animationDelay: `${Math.min(idx * 15, 140)}ms` }}
-                    className="animate-card-enter group flex cursor-pointer items-center justify-between gap-4 px-4 py-3.5 hover:bg-secondary/50 transition-colors"
+                    className="animate-card-enter group flex cursor-pointer items-center justify-between gap-4 px-4 py-3 hover:bg-secondary/50 transition-colors"
                   >
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setSelectedProject(project)
+                      }}
+                      aria-label={`Quick view ${project.title}`}
+                      className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
                       <span
                         className={`size-2 shrink-0 rounded-full ${categoryAccentDot[project.category]}`}
                         aria-hidden="true"
@@ -631,7 +647,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                           {project.description}
                         </p>
                       </div>
-                    </div>
+                    </button>
 
                     <div
                       className="flex items-center gap-1.5 shrink-0"
@@ -642,9 +658,9 @@ export function Projects({ projects }: { projects: Project[] }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`View ${project.title} source on GitHub`}
-                        className="inline-flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground transition-colors"
+                        className="inline-flex size-11 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <Github className="size-3.5" aria-hidden="true" />
+                        <Github className="size-4" aria-hidden="true" />
                       </a>
                       {project.live && (
                         <a
@@ -652,10 +668,10 @@ export function Projects({ projects }: { projects: Project[] }) {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Open ${project.title} live demo`}
-                          className="inline-flex h-8 items-center gap-1 rounded-full bg-primary/14 px-3 text-xs font-medium text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                          className="inline-flex h-11 items-center gap-1 rounded-full bg-primary/14 px-3.5 text-xs font-medium text-primary hover:bg-primary hover:text-primary-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           Open
-                          <ArrowUpRight className="size-3" aria-hidden="true" />
+                          <ArrowUpRight className="size-3.5" aria-hidden="true" />
                         </a>
                       )}
                     </div>
