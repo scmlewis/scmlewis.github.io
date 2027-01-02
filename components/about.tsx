@@ -151,7 +151,7 @@ export function About() {
                             className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-250 ${
                               isHighlighted
                                 ? "border-primary/60 bg-primary/15 text-primary"
-                                : "border-border bg-background/60 text-muted-foreground opacity-65"
+                                : "border-border/60 bg-muted/40 text-muted-foreground"
                             }`}
                           >
                             {skill}
@@ -175,7 +175,7 @@ export function About() {
                       href={ex.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-3.5 py-1.5 text-xs font-medium text-foreground hover:border-primary/50 hover:text-primary transition-colors"
+                      className="group inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background/80 px-4 py-2 text-xs font-medium text-foreground hover:border-primary/50 hover:text-primary transition-colors"
                     >
                       {ex.title}
                       <ArrowUpRight

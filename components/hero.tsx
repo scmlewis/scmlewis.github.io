@@ -39,6 +39,7 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [direction, setDirection] = useState<1 | -1>(1)
   const [isPaused, setIsPaused] = useState(false)
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
   const [isHovering, setIsHovering] = useState(false)
   const [isInView, setIsInView] = useState(true)
   const dragStartX = useRef<number | null>(null)
@@ -47,7 +48,10 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    if (mq.matches) setIsPaused(true)
+    const update = () => setPrefersReducedMotion(mq.matches)
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
   }, [])
 
   // Pause nonessential autoplay when scrolled out of viewport
@@ -84,7 +88,7 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
     setActiveIndex((prev) => (prev - 1 + total) % total)
   }, [total])
 
-  const isRunning = !isPaused && !isHovering && isInView && total > 1
+  const isRunning = !prefersReducedMotion && !isPaused && !isHovering && isInView && total > 1
 
   useEffect(() => {
     if (!isRunning) return
@@ -136,8 +140,8 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
 
       <div className="container relative mx-auto max-w-6xl space-y-12 md:space-y-14">
         {/* Editorial Hero Header */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8 space-y-5">
+        <div className="max-w-3xl space-y-6">
+          <div className="space-y-5">
             <h1 className="text-4xl font-semibold tracking-[-0.03em] leading-[1.06] text-balance sm:text-5xl md:text-6xl">
               Turning everyday data into{" "}
               <span className="font-serif italic font-normal text-primary tracking-normal">
@@ -151,14 +155,14 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
             </p>
           </div>
 
-          <div className="lg:col-span-4 flex flex-wrap items-center gap-3 lg:justify-end">
+          <div className="flex flex-wrap items-center gap-3">
             <Button
               asChild
               size="lg"
               className="rounded-full px-6 font-medium transition-transform duration-200 active:scale-[0.97] group"
             >
               <a href="#projects" className="flex items-center gap-2">
-                Browse Catalog
+                See the work
                 <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
               </a>
             </Button>
@@ -287,14 +291,26 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
                   <div className="flex items-center justify-between border-t border-border pt-4">
                     <button
                       type="button"
+                      disabled={prefersReducedMotion}
                       onClick={() => setIsPaused((p) => !p)}
-                      aria-label={isPaused ? "Resume auto-advance" : "Pause auto-advance"}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-label={
+                        prefersReducedMotion
+                          ? "Auto-advance off due to reduced motion preference"
+                          : isPaused
+                            ? "Resume auto-advance"
+                            : "Pause auto-advance"
+                      }
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors active:scale-[0.97] disabled:pointer-events-none disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      {isPaused ? (
+                      {prefersReducedMotion ? (
+                        <>
+                          <Pause className="size-3.5" aria-hidden="true" />
+                          Reduced motion · off
+                        </>
+                      ) : isPaused ? (
                         <>
                           <Play className="size-3.5" aria-hidden="true" />
-                          Play
+                          Paused
                         </>
                       ) : (
                         <>
@@ -309,7 +325,7 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
                         type="button"
                         onClick={goPrev}
                         aria-label="Previous featured project"
-                        className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background/60 text-foreground hover:bg-secondary transition-all duration-150 active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-background/60 text-foreground hover:bg-secondary transition-all duration-150 active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <ChevronLeft className="size-4" aria-hidden="true" />
                       </button>
@@ -317,7 +333,7 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
                         type="button"
                         onClick={goNext}
                         aria-label="Next featured project"
-                        className="inline-flex size-9 items-center justify-center rounded-full border border-border bg-background/60 text-foreground hover:bg-secondary transition-all duration-150 active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-background/60 text-foreground hover:bg-secondary transition-all duration-150 active:scale-[0.92] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <ChevronRight className="size-4" aria-hidden="true" />
                       </button>
@@ -339,7 +355,7 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
                       onClick={() => goTo(idx)}
                       aria-label={`Show ${project.title}`}
                       aria-current={isActive ? "true" : undefined}
-                      className={`relative shrink-0 overflow-hidden rounded-full px-3.5 py-2 text-xs font-medium transition-colors duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      className={`relative inline-flex min-h-11 shrink-0 items-center overflow-hidden rounded-full px-3.5 py-2 text-xs font-medium transition-colors duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         isActive
                           ? "bg-secondary text-foreground"
                           : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"

@@ -63,16 +63,24 @@ export function Navigation() {
       }
 
       const sections = ["projects", "about", "contact"]
-      const current = sections.find((section) => {
-        const element = document.getElementById(section)
-        if (!element) return false
-        const rect = element.getBoundingClientRect()
-        return rect.top <= 160 && rect.bottom >= 160
-      })
-      const nextActive = current ? `#${current}` : scrollY < 180 ? "" : undefined
-      if (nextActive !== undefined) {
-        setActiveSection((prev) => (prev === nextActive ? prev : nextActive))
+      const nearBottom =
+        window.innerHeight + scrollY >= document.documentElement.scrollHeight - 48
+      let nextActive = ""
+      if (nearBottom) {
+        nextActive = "#contact"
+      } else if (scrollY >= 180) {
+        const threshold = 160
+        let lastPassed = ""
+        for (const section of sections) {
+          const element = document.getElementById(section)
+          if (!element) continue
+          if (element.getBoundingClientRect().top <= threshold) {
+            lastPassed = `#${section}`
+          }
+        }
+        nextActive = lastPassed
       }
+      setActiveSection((prev) => (prev === nextActive ? prev : nextActive))
     }
 
     const onScroll = () => {
@@ -106,10 +114,10 @@ export function Navigation() {
         style={{ transform: "scaleX(0)" }}
       />
       <nav aria-label="Primary" className="container mx-auto max-w-6xl px-4">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-[72px]">
           <a
             href="#"
-            className="inline-flex items-baseline gap-1.5 py-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+            className="inline-flex min-h-11 items-center gap-1.5 py-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
             aria-label="Back to top"
           >
             <span className="font-serif text-2xl leading-none tracking-tight">scmlewis</span>
@@ -138,7 +146,7 @@ export function Navigation() {
                 }}
                 href={link.href}
                 aria-current={activeSection === link.href ? "location" : undefined}
-                className={`relative z-10 text-sm font-medium px-4 py-1.5 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`relative z-10 inline-flex min-h-11 items-center text-sm font-medium px-4 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   activeSection === link.href
                     ? "text-primary-foreground"
                     : "text-muted-foreground hover:text-foreground"
@@ -155,7 +163,7 @@ export function Navigation() {
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
               aria-label="Quick search projects"
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card/85 px-3.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-all duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-border bg-card/85 px-3.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-all duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Search className="size-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Search</span>
@@ -168,7 +176,7 @@ export function Navigation() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub profile"
-              className="hidden sm:inline-flex size-10 items-center justify-center rounded-full border border-border bg-card/85 text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-all duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="hidden sm:inline-flex size-11 items-center justify-center rounded-full border border-border bg-card/85 text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-all duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Github className="size-4" aria-hidden="true" />
             </a>
@@ -176,7 +184,7 @@ export function Navigation() {
               type="button"
               onClick={toggleTheme}
               aria-label={mounted && resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-card/85 text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-all duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-card/85 text-muted-foreground hover:text-foreground hover:border-foreground/25 transition-all duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {mounted ? (
                 resolvedTheme === "dark" ? (
@@ -192,7 +200,7 @@ export function Navigation() {
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden size-10 rounded-full"
+              className="md:hidden size-11 rounded-full"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={isMobileMenuOpen}
@@ -210,7 +218,7 @@ export function Navigation() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className={`text-sm font-medium px-4 py-3 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`flex min-h-11 items-center text-sm font-medium px-4 py-3 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     activeSection === link.href
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground hover:bg-secondary"

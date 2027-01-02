@@ -373,11 +373,15 @@
     scroll-behavior: auto;
   }
 
+  .animate-carousel-progress,
   .animate-artwork-next,
   .animate-artwork-prev,
   .animate-copy-next,
   .animate-copy-prev,
-  .animate-card-enter {
+  .animate-card-enter,
+  .animate-drawer-in,
+  .animate-palette-in,
+  .animate-backdrop-in {
     animation: none !important;
   }
 

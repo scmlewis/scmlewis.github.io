@@ -93,7 +93,7 @@ export function ProjectDrawer({
               type="button"
               onClick={goPrev}
               aria-label="Previous project"
-              className="inline-flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex size-11 items-center justify-center rounded-full border border-border text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronLeft className="size-4" aria-hidden="true" />
             </button>
@@ -101,7 +101,7 @@ export function ProjectDrawer({
               type="button"
               onClick={goNext}
               aria-label="Next project"
-              className="inline-flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex size-11 items-center justify-center rounded-full border border-border text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronRight className="size-4" aria-hidden="true" />
             </button>
@@ -116,7 +116,7 @@ export function ProjectDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close project details"
-            className="inline-flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-border text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -178,43 +178,43 @@ export function ProjectDrawer({
               ))}
             </div>
           </div>
-        </div>
 
-        {/* Pinned Bottom Actions */}
-        <div className="flex flex-wrap items-center gap-2.5 border-t border-border bg-background/50 px-5 py-4 sm:px-6">
-          {project.live && (
+          {/* Actions directly following content (eliminates dead gap on short projects) */}
+          <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-5">
+            {project.live && (
+              <Button
+                asChild
+                size="default"
+                className="flex-1 rounded-full font-medium active:scale-[0.98]"
+              >
+                <a
+                  href={project.live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-1.5"
+                >
+                  Open Live App
+                  <ArrowUpRight className="size-4" aria-hidden="true" />
+                </a>
+              </Button>
+            )}
             <Button
+              variant="outline"
               asChild
               size="default"
-              className="flex-1 rounded-full font-medium active:scale-[0.98]"
+              className={`${project.live ? "" : "flex-1"} rounded-full bg-transparent active:scale-[0.98]`}
             >
               <a
-                href={project.live}
+                href={project.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-1.5"
               >
-                Open Live App
-                <ArrowUpRight className="size-4" aria-hidden="true" />
+                <Github className="size-4" aria-hidden="true" />
+                View on GitHub
               </a>
             </Button>
-          )}
-          <Button
-            variant="outline"
-            asChild
-            size="default"
-            className={`${project.live ? "" : "flex-1"} rounded-full bg-transparent active:scale-[0.98]`}
-          >
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1.5"
-            >
-              <Github className="size-4" aria-hidden="true" />
-              View on GitHub
-            </a>
-          </Button>
+          </div>
         </div>
       </div>
     </div>

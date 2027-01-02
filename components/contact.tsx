@@ -51,7 +51,7 @@ export function Contact() {
 
       <footer className="px-4 pb-10">
         <div className="container mx-auto max-w-6xl flex flex-col items-center justify-between gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
-          <p>© 2026 scmlewis · Hong Kong</p>
+          <p>© {new Date().getFullYear()} scmlewis · Hong Kong</p>
           <p>Crafted with Next.js · Hosted on GitHub Pages</p>
         </div>
       </footer>
