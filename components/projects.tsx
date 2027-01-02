@@ -160,6 +160,19 @@ export function Projects({ projects }: { projects: Project[] }) {
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/15 via-teal-500/6 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-100"
             />
+            {/* Subtle architectural Hong Kong urban grid & harbour relief */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(235deg,black_16%,rgba(0,0,0,0.45)_48%,transparent_80%)]"
+            >
+              <img
+                src="/assets/hk-urban-grid.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover object-right-top opacity-[0.15] invert-[0.88] hue-rotate-180 mix-blend-multiply dark:invert-0 dark:hue-rotate-0 dark:mix-blend-lighten dark:opacity-[0.34] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+              />
+            </div>
             <div className="relative space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-800 dark:text-emerald-400">
@@ -275,20 +288,19 @@ export function Projects({ projects }: { projects: Project[] }) {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/15 via-orange-500/6 to-transparent opacity-75 transition-opacity group-hover:opacity-100"
               />
-              {/* Subtle SHAP / Cumulative Gains vector graphic */}
-              <svg
+              {/* Subtle sculptural 3D probability surface wave */}
+              <div
                 aria-hidden="true"
-                viewBox="0 0 180 96"
-                fill="none"
-                className="pointer-events-none absolute right-3 bottom-2 w-36 opacity-55 transition-opacity group-hover:opacity-85"
+                className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(265deg,black_28%,rgba(0,0,0,0.5)_58%,transparent_88%)]"
               >
-                <path d="M 10 86 C 42 36, 95 18, 168 12" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
-                <line x1="10" y1="86" x2="168" y2="12" stroke="#94a3b8" strokeOpacity="0.28" strokeDasharray="3 3" />
-                <circle cx="64" cy="36" r="4" fill="#2dd4bf" />
-                <rect x="108" y="48" width="56" height="6" rx="3" fill="#f59e0b" fillOpacity="0.55" />
-                <rect x="108" y="60" width="40" height="6" rx="3" fill="#2dd4bf" fillOpacity="0.55" />
-                <rect x="108" y="72" width="28" height="6" rx="3" fill="#818cf8" fillOpacity="0.55" />
-              </svg>
+                <img
+                  src="/assets/data-surface-wave.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-right opacity-[0.2] invert-[0.88] hue-rotate-180 mix-blend-multiply dark:invert-0 dark:hue-rotate-0 dark:mix-blend-lighten dark:opacity-[0.52] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                />
+              </div>
               <div className="card-lift-child relative flex flex-col justify-between gap-4 h-full">
                 <div className="flex items-center justify-between">
                   <span className="grid size-8 place-items-center rounded-lg bg-background/75 text-amber-700 dark:text-amber-400 border border-border/70">

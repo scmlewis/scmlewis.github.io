@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { ArrowUpRight } from "lucide-react"
+import { TopoBackdrop } from "@/components/topo-backdrop"
 
 const processStages = [
   {
@@ -72,8 +73,27 @@ export function About() {
   return (
     <section id="about" className="px-4 py-12 md:py-20">
       <div className="container mx-auto max-w-6xl">
-        <div className="rounded-[1.75rem] border border-border bg-card p-6 sm:p-8 md:p-12">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="relative overflow-hidden rounded-[1.75rem] border border-border bg-card p-6 sm:p-8 md:p-12">
+          {/* Subtle atmospheric harbour mist & contour depth */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:radial-gradient(ellipse_78%_75%_at_90%_12%,black_12%,rgba(0,0,0,0.4)_48%,transparent_82%)]"
+          >
+            <img
+              src="/assets/harbour-horizon.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover object-right opacity-[0.1] invert-[0.88] hue-rotate-180 mix-blend-multiply dark:invert-0 dark:hue-rotate-0 dark:mix-blend-lighten dark:opacity-[0.28]"
+            />
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 text-foreground opacity-[0.045] dark:opacity-[0.06] [mask-image:radial-gradient(ellipse_70%_70%_at_92%_15%,black_20%,transparent_85%)]"
+          >
+            <TopoBackdrop variant="banner" className="h-full w-full" />
+          </div>
+          <div className="relative grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left: Narrative + Interactive 3-Stage Process Flow */}
             <div className="lg:col-span-7 flex flex-col gap-6">
               <div className="space-y-3 max-w-prose">

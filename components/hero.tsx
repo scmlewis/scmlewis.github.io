@@ -122,6 +122,19 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
       ref={sectionRef}
       className="relative overflow-hidden px-4 pt-28 pb-14 md:pt-36 md:pb-20"
     >
+      {/* Sculptural Hong Kong Victoria Harbour & Peak topographic relief */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[620px] overflow-hidden [mask-image:radial-gradient(ellipse_90%_82%_at_72%_24%,black_18%,rgba(0,0,0,0.45)_54%,transparent_92%)]"
+      >
+        <img
+          src="/assets/hk-harbour-relief.webp"
+          alt=""
+          loading="eager"
+          decoding="async"
+          className="h-full w-full object-cover object-right-top opacity-[0.15] invert-[0.88] hue-rotate-180 mix-blend-multiply dark:invert-0 dark:hue-rotate-0 dark:mix-blend-lighten dark:opacity-[0.38]"
+        />
+      </div>
       {/* Layered harbour-light wash (shifts with active slide + subtle warm amber reflection) */}
       <div
         aria-hidden="true"
@@ -133,7 +146,7 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
       {/* Hong Kong topographic contour backdrop (softly radial-masked) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[600px] overflow-hidden text-foreground opacity-[0.075] dark:opacity-[0.09] [mask-image:radial-gradient(ellipse_85%_75%_at_50%_28%,black_25%,transparent_100%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[600px] overflow-hidden text-foreground opacity-[0.045] dark:opacity-[0.06] [mask-image:radial-gradient(ellipse_85%_75%_at_50%_28%,black_25%,transparent_100%)]"
       >
         <TopoBackdrop variant="hero" className="h-full w-full" />
       </div>
@@ -142,6 +155,10 @@ export function Hero({ featuredProjects }: { featuredProjects: Project[] }) {
         {/* Editorial Hero Header */}
         <div className="max-w-3xl space-y-6">
           <div className="space-y-5">
+            <p className="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground/85">
+              <span className="inline-block h-px w-5 bg-primary/60" aria-hidden="true" />
+              <span>Hong Kong · 22.32° N, 114.17° E</span>
+            </p>
             <h1 className="text-4xl font-semibold tracking-[-0.03em] leading-[1.06] text-balance sm:text-5xl md:text-6xl">
               Turning everyday data into{" "}
               <span className="font-serif italic font-normal text-primary tracking-normal">

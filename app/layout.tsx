@@ -126,6 +126,10 @@ export default function RootLayout({
           >
             Skip to content
           </a>
+          <div
+            aria-hidden="true"
+            className="surface-grain pointer-events-none fixed inset-0 z-[60] opacity-[0.032] dark:opacity-[0.026]"
+          />
           {children}
         </ThemeProvider>
       </body>

@@ -9,6 +9,18 @@ export function Contact() {
           <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 md:p-12">
             <div
               aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(270deg,black_18%,rgba(0,0,0,0.55)_56%,transparent_94%)]"
+            >
+              <img
+                src="/assets/harbour-horizon.webp"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover object-center opacity-[0.15] invert-[0.88] hue-rotate-180 mix-blend-multiply dark:invert-0 dark:hue-rotate-0 dark:mix-blend-lighten dark:opacity-[0.42]"
+              />
+            </div>
+            <div
+              aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
@@ -17,7 +29,7 @@ export function Contact() {
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 text-foreground opacity-[0.07] dark:opacity-[0.085]"
+              className="pointer-events-none absolute inset-0 text-foreground opacity-[0.05] dark:opacity-[0.065]"
             >
               <TopoBackdrop variant="banner" className="h-full w-full" />
             </div>
